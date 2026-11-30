@@ -43,9 +43,39 @@
             data-toast
             role="{{ 'alert' if item.category == 'error' else 'status' }}"
         >
-            <span class="toast-notification__message">
-                {{ item.message }}
+            {# Символ иконки зависит от категории уведомления. #}
+            <span
+                class="toast-notification__icon"
+                aria-hidden="true"
+            >
+                {% if item.category == 'success' %}
+                    ✓
+                {% elif item.category == 'info' %}
+                    i
+                {% else %}
+                    !
+                {% endif %}
             </span>
+
+            <div class="toast-notification__content">
+                {# Заголовок задаётся категорией, текст — самим flash-сообщением. #}
+                <strong class="toast-notification__title">
+                    {% if item.category == 'success' %}
+                        Успешно выполнено
+                    {% elif item.category == 'warning' %}
+                        Внимание
+                    {% elif item.category == 'info' %}
+                        Информация
+                    {% else %}
+                        Ошибка
+                    {% endif %}
+                </strong>
+
+                <span class="toast-notification__message">
+                    {{ item.message }}
+                </span>
+            </div>
+
             <button
                 type="button"
                 class="toast-notification__close"

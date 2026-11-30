@@ -33,6 +33,7 @@ from fastapi.responses import HTMLResponse, RedirectResponse, Response
 # delete и insert нужны для точечного изменения связей марки,
 # чтобы не удалять используемые пары и не задевать защитный триггер.
 from sqlalchemy import delete, func, insert, select
+from sqlalchemy.exc import DBAPIError
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import aliased, selectinload
 
@@ -641,6 +642,86 @@ async def admin_marks_update(
         raise
 
     flash(request, "success", "Марка успешно изменена.")
+
+    return RedirectResponse(
+        url="/admin/marks",
+        status_code=303,
+    )
+
+
+@router.post(
+    "/admin/marks/{marka_id}/delete",
+    response_class=HTMLResponse,
+    tags=["Web Администрирование"],
+    summary="Удаление марки",
+    status_code=303,
+)
+async def admin_marks_delete(
+    request: Request,
+    marka_id: int,
+    db: Annotated[AsyncSession, Depends(get_db)],
+    _reference: Annotated[
+        User, Depends(RequirePermissionHtml(REFERENCE_MANAGE))
+    ],
+) -> Response:
+    """Удаляет марку, если она не используется в составе проекта."""
+
+    # Блокируем строку марки, чтобы параллельные запросы не удалили или не
+    # привязали её к составу проекта в середине проверки.
+    marka = await db.scalar(
+        select(MarkaType)
+        .where(MarkaType.id == marka_id)
+        .with_for_update()
+    )
+
+    if marka is None:
+        raise HTTPException(status_code=404, detail="Марка не найдена.")
+
+    # Проверяем использование марки в составе проекта до удаления, чтобы
+    # отдать понятную причину отказа без лишней ошибки БД.
+    used_in_composition = await db.scalar(
+        select(ProjectComposition.id)
+        .where(ProjectComposition.marka_type_id == marka_id)
+        .limit(1)
+    )
+
+    if used_in_composition is not None:
+        flash(
+            request,
+            "error",
+            "Нельзя удалить марку, пока она используется в составе проекта.",
+        )
+        # Завершаем транзакцию чтения/блокировки и возвращаемся через 303,
+        # чтобы при F5 браузер не повторял POST.
+        await db.rollback()
+        return RedirectResponse(
+            url="/admin/marks",
+            status_code=303,
+        )
+
+    marka_code = marka.code
+
+    try:
+        # Связи в marka_to_stage и department_markas удаляются каскадно в БД
+        # (ON DELETE CASCADE), если их не блокируют триггеры по составу.
+        await db.delete(marka)
+        await db.commit()
+    except DBAPIError:
+        await db.rollback()
+        flash(
+            request,
+            "error",
+            "Не удалось удалить марку из-за связанных записей в базе данных.",
+        )
+        return RedirectResponse(
+            url="/admin/marks",
+            status_code=303,
+        )
+    except Exception:
+        await db.rollback()
+        raise
+
+    flash(request, "success", f"Марка «{marka_code}» удалена.")
 
     return RedirectResponse(
         url="/admin/marks",
