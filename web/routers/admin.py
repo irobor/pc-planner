@@ -30,9 +30,11 @@ from urllib.parse import quote
 
 from fastapi import APIRouter, Depends, Form, HTTPException, Query, Request
 from fastapi.responses import HTMLResponse, RedirectResponse, Response
-from sqlalchemy import func, select
+# delete и insert нужны для точечного изменения связей марки,
+# чтобы не удалять используемые пары и не задевать защитный триггер.
+from sqlalchemy import delete, func, insert, select
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy.orm import aliased
+from sqlalchemy.orm import aliased, selectinload
 
 from app.api.v1.admin.export import (
     XLSX_MEDIA_TYPE,
@@ -52,9 +54,10 @@ from app.models import (
     MarkaType,
     ProjectComposition,
     ProjectStage,
+    department_markas,
     marka_to_stage,
 )
-from app.models.user import User
+from app.models.user import Role, User
 from app.web.templates import flash, templates
 
 
@@ -128,11 +131,12 @@ async def _load_mark_bureaus(db: AsyncSession) -> list[dict]:
 
 
 async def _load_marks_page_data(db: AsyncSession) -> dict:
-    """Загружает список марок и справочники для формы."""
+    """Загружает список марок и данные для форм создания и редактирования."""
 
     stmt = (
         select(
             MarkaType,
+            ProjectStage.id.label("stage_id"),
             ProjectStage.stage_name,
             func.count(ProjectComposition.id).label("composition_count"),
         )
@@ -158,14 +162,59 @@ async def _load_marks_page_data(db: AsyncSession) -> dict:
 
     rows = (await db.execute(stmt)).all()
 
+    # Все назначенные маркам бюро.
+    bureau_rows = (
+        await db.execute(
+            select(
+                department_markas.c.marka_type_id,
+                department_markas.c.department_id,
+            )
+        )
+    ).all()
+
+    marka_bureau_ids: dict[int, set[int]] = {}
+
+    for marka_id, bureau_id in bureau_rows:
+        marka_bureau_ids.setdefault(marka_id, set()).add(bureau_id)
+
+    # Бюро, по которым уже существуют строки состава проекта.
+    used_rows = (
+        await db.execute(
+            select(
+                ProjectComposition.marka_type_id,
+                ProjectComposition.department_id,
+            ).distinct()
+        )
+    ).all()
+
+    used_bureau_ids: dict[int, set[int]] = {}
+
+    for marka_id, bureau_id in used_rows:
+        used_bureau_ids.setdefault(marka_id, set()).add(bureau_id)
+
     stage_order = ("РД", "ПД", "Без стадии", "ПД/РД")
     grouped = {}
 
-    for marka, stage_name, composition_count in rows:
+    for marka, stage_id, stage_name, composition_count in rows:
+        marka_id = marka.id
+
+        # Используемые связи добавляем в общий список даже в том случае,
+        # если связь отсутствует в department_markas.
+        # Это не позволит случайно снять её через форму редактирования.
+        current_bureau_ids = (
+            marka_bureau_ids.get(marka_id, set())
+            | used_bureau_ids.get(marka_id, set())
+        )
+
         grouped.setdefault(stage_name, []).append(
             {
                 "marka": marka,
+                "stage_id": stage_id,
                 "composition_count": composition_count,
+                "bureau_ids": sorted(current_bureau_ids),
+                "used_bureau_ids": sorted(
+                    used_bureau_ids.get(marka_id, set())
+                ),
             }
         )
 
@@ -192,7 +241,6 @@ async def _load_marks_page_data(db: AsyncSession) -> dict:
         "bureau_groups": bureaus,
     }
 
-
 @router.get(
     "/admin/marks",
     response_class=HTMLResponse,
@@ -211,13 +259,15 @@ async def admin_marks_page(
 
     page_data = await _load_marks_page_data(db)
 
+    form_values = request.session.pop("marks_create_form_values", {})
+
     return templates.TemplateResponse(
         request,
         "admin/marks.html",
         {
             **page_data,
             "error": None,
-            "form_values": {},
+            "form_values": form_values,
         },
     )
 
@@ -268,7 +318,9 @@ async def admin_marks_create(
 
     selected_bureaus = []
 
-    if selected_ids:
+    # Не делаем запросы к справочнику подразделений, если базовая проверка
+    # полей или стадии уже завершилась ошибкой.
+    if selected_ids and error is None:
         bureau_rows = await db.execute(
             select(Department).where(Department.id.in_(selected_ids))
         )
@@ -306,22 +358,30 @@ async def admin_marks_create(
             error = "mark_stage_exists"
 
     if error:
-        page_data = await _load_marks_page_data(db)
-        return templates.TemplateResponse(
+        # Кладём ошибку во flash и значения в сессию до редиректа (303),
+        # чтобы сохранить ввод пользователя и избежать предупреждения при F5.
+        create_error_messages = {
+            "empty": "Заполните код, название, выберите стадию и хотя бы одно бюро.",
+            "too_long": "Код марки не должен превышать 20 символов.",
+            "not_found": "Выбранная стадия или бюро больше недоступны.",
+            "mark_stage_exists": (
+                "Марка с таким кодом уже существует на выбранной стадии."
+            ),
+        }
+        flash(
             request,
-            "admin/marks.html",
-            {
-                **page_data,
-                "created": False,
-                "error": error,
-                "form_values": {
-                    "code": code,
-                    "name": name,
-                    "stage_id": stage_id,
-                    "bureau_ids": selected_ids,
-                },
-            },
-            status_code=200,
+            "error",
+            create_error_messages.get(error, "Не удалось создать марку."),
+        )
+        request.session["marks_create_form_values"] = {
+            "code": code,
+            "name": name,
+            "stage_id": stage_id,
+            "bureau_ids": sorted(selected_ids),
+        }
+        return RedirectResponse(
+            url="/admin/marks",
+            status_code=303,
         )
 
     marka = MarkaType(
@@ -340,6 +400,247 @@ async def admin_marks_create(
         raise
 
     flash(request, "success", "Марка успешно создана.")
+
+    return RedirectResponse(
+        url="/admin/marks",
+        status_code=303,
+    )
+
+@router.post(
+    "/admin/marks/{marka_id}",
+    response_class=HTMLResponse,
+    tags=["Web Администрирование"],
+    summary="Редактирование марки",
+    status_code=303,
+)
+async def admin_marks_update(
+    request: Request,
+    marka_id: int,
+    db: Annotated[AsyncSession, Depends(get_db)],
+    _reference: Annotated[
+        User, Depends(RequirePermissionHtml(REFERENCE_MANAGE))
+    ],
+    code: Annotated[str, Form()],
+    name: Annotated[str, Form()],
+    stage_id: Annotated[str, Form()],
+    bureau_ids: Annotated[list[int] | None, Form()] = None,
+) -> Response:
+    """Изменяет марку и только те связи, которые действительно изменились."""
+
+    # Блокировка не позволяет двум операциям одновременно менять одну марку.
+    marka = await db.scalar(
+        select(MarkaType)
+        .where(MarkaType.id == marka_id)
+        .with_for_update()
+    )
+
+    if marka is None:
+        raise HTTPException(status_code=404, detail="Марка не найдена.")
+
+    code = code.strip()
+    name = name.strip()
+    stage_id = stage_id.strip()
+    selected_ids = set(bureau_ids or [])
+
+    error = None
+    parsed_stage_id = None
+
+    if not code or not name or not stage_id or not selected_ids:
+        error = "empty"
+    elif len(code) > 20:
+        error = "too_long"
+
+    if error is None:
+        try:
+            parsed_stage_id = int(stage_id)
+        except ValueError:
+            error = "not_found"
+
+    stage = None
+
+    if error is None:
+        stage = await db.get(ProjectStage, parsed_stage_id)
+        if stage is None:
+            error = "not_found"
+
+    # Получаем текущие связи напрямую из таблиц: ORM relationship
+    # в async-сессии может вызвать неявную загрузку и MissingGreenlet.
+    current_bureau_ids = set(
+        (
+            await db.scalars(
+                select(department_markas.c.department_id).where(
+                    department_markas.c.marka_type_id == marka_id
+                )
+            )
+        ).all()
+    )
+
+    current_stage_ids = set(
+        (
+            await db.scalars(
+                select(marka_to_stage.c.stage_id).where(
+                    marka_to_stage.c.marka_type_id == marka_id
+                )
+            )
+        ).all()
+    )
+
+    # Связи с бюро, которые уже используются в составе проекта,
+    # нельзя снимать даже при изменении справочника.
+    used_bureau_ids = set(
+        (
+            await db.scalars(
+                select(ProjectComposition.department_id)
+                .where(ProjectComposition.marka_type_id == marka_id)
+                .distinct()
+            )
+        ).all()
+    )
+
+    has_compositions = bool(used_bureau_ids)
+
+    if error is None and not used_bureau_ids.issubset(selected_ids):
+        error = "in_use"
+
+    # Разрешаем актуальные бюро третьего уровня и уже используемые
+    # исторические связи, даже если бюро больше нет в текущей иерархии.
+    if error is None:
+        allowed_bureau_ids = {
+            bureau.id
+            for group in await _load_mark_bureaus(db)
+            for bureau in group["bureaus"]
+        }
+        allowed_bureau_ids.update(used_bureau_ids)
+
+        if selected_ids - allowed_bureau_ids:
+            error = "not_found"
+
+    selected_bureaus = []
+
+    if error is None:
+        bureau_rows = await db.execute(
+            select(Department).where(Department.id.in_(selected_ids))
+        )
+        selected_bureaus = bureau_rows.scalars().all()
+
+        if {bureau.id for bureau in selected_bureaus} != selected_ids:
+            error = "not_found"
+
+    # Стадию нельзя менять, если по марке уже есть состав проекта.
+    if error is None:
+        if has_compositions and current_stage_ids != {parsed_stage_id}:
+            error = "in_use"
+        elif not has_compositions and current_stage_ids != {parsed_stage_id}:
+            # При отсутствии составов старую связь можно заменить.
+            await db.execute(
+                delete(marka_to_stage).where(
+                    marka_to_stage.c.marka_type_id == marka_id
+                )
+            )
+            await db.execute(
+                insert(marka_to_stage).values(
+                    marka_type_id=marka_id,
+                    stage_id=parsed_stage_id,
+                )
+            )
+
+    # Проверяем уникальность пары «код + стадия», исключая саму марку.
+    if error is None:
+        duplicate_stmt = (
+            select(MarkaType.id)
+            .join(
+                marka_to_stage,
+                marka_to_stage.c.marka_type_id == MarkaType.id,
+            )
+            .where(
+                MarkaType.id != marka_id,
+                MarkaType.code == code,
+                marka_to_stage.c.stage_id == parsed_stage_id,
+            )
+            .limit(1)
+        )
+
+        if await db.scalar(duplicate_stmt) is not None:
+            error = "mark_stage_exists"
+
+    if error is not None:
+        # Сохраняем ID до rollback: он сбрасывает состояние ORM-объектов.
+        user_id = _reference.id
+
+        # Текст уведомления для уже существующих кодов ошибок.
+        error_messages = {
+            "empty": "Заполните все поля и выберите хотя бы одно бюро.",
+            "too_long": "Код марки не должен превышать 20 символов.",
+            "not_found": "Выбранная стадия или бюро больше недоступны.",
+            "in_use": (
+                "Нельзя изменить стадию или снять бюро, "
+                "если марка уже используется в составе проекта."
+            ),
+            "mark_stage_exists": (
+                "Марка с таким кодом уже существует на выбранной стадии."
+            ),
+        }
+        flash(
+            request,
+            "error",
+            error_messages.get(error, "Не удалось сохранить изменения марки."),
+        )
+        # Освобождаем блокировку до повторной загрузки данных страницы.
+        await db.rollback()
+
+        # Rollback сбрасывает ORM-состояние пользователя; заранее загружаем
+        # роли и разрешения, чтобы Jinja не запускала неявный async-запрос.
+        refreshed_user = await db.scalar(
+            select(User)
+            .options(
+                selectinload(User.roles).selectinload(Role.permissions)
+            )
+            .where(User.id == user_id)
+            .execution_options(populate_existing=True)
+        )
+        request.state.user = refreshed_user
+
+        # После редиректа данные карточки при открытии редактирования возьмутся
+        # из таблицы, а ошибка уже показана через flash — отдаём 303 (PRG).
+        return RedirectResponse(
+            url="/admin/marks",
+            status_code=303,
+        )
+
+    # Меняем только действительно изменившиеся связи с бюро.
+    bureau_ids_to_delete = current_bureau_ids - selected_ids
+    bureau_ids_to_add = selected_ids - current_bureau_ids
+
+    if bureau_ids_to_delete:
+        await db.execute(
+            delete(department_markas).where(
+                department_markas.c.marka_type_id == marka_id,
+                department_markas.c.department_id.in_(bureau_ids_to_delete),
+            )
+        )
+
+    if bureau_ids_to_add:
+        await db.execute(
+            insert(department_markas),
+            [
+                {
+                    "marka_type_id": marka_id,
+                    "department_id": bureau_id,
+                }
+                for bureau_id in bureau_ids_to_add
+            ],
+        )
+
+    marka.code = code
+    marka.name = name
+
+    try:
+        await db.commit()
+    except Exception:
+        await db.rollback()
+        raise
+
+    flash(request, "success", "Марка успешно изменена.")
 
     return RedirectResponse(
         url="/admin/marks",

@@ -18,27 +18,13 @@
 </div>
 
 
-
-{% if error %}
-<div class="alert alert-danger" role="alert">
-  {% if error == "empty" %}
-    Заполните код, название, выберите стадию и хотя бы одно бюро.
-  {% elif error == "too_long" %}
-    Код марки не должен превышать 20 символов.
-  {% elif error == "not_found" %}
-    Выбранная стадия или бюро больше недоступны.
-  {% elif error == "mark_stage_exists" %}
-     Марка с таким кодом уже существует на выбранной стадии.
-  {% endif %}
-</div>
-{% endif %}
-
 <div
   class="modal fade"
   id="addMarkModal"
   tabindex="-1"
   aria-labelledby="addMarkModalLabel"
   aria-hidden="true"
+  data-reopen-on-load="{{ 'true' if form_values else 'false' }}"
 >
   <div class="modal-dialog modal-lg modal-dialog-scrollable">
     <div class="modal-content">
@@ -166,19 +152,20 @@
 <div class="table-responsive">
   <table class="table table-sm table-striped table-hover align-middle">
     <thead class="table-light">
-      <tr>
-        <th scope="col">Марка</th>
-        <th scope="col">Название</th>
-        <th scope="col">В составе</th>
-      </tr>
-    </thead>
+         <tr>
+            <th scope="col">Марка</th>
+            <th scope="col">Название</th>
+            <th scope="col">В составе</th>
+            <th scope="col">Действия</th>
+         </tr>
+      </thead>
 
     {% for group in marka_groups %}
     <tbody>
       <tr class="table-light">
-        <th scope="rowgroup" colspan="3">
-          {{ group.stage_name }}
-        </th>
+         <th scope="rowgroup" colspan="4">
+            {{ group.stage_name }}
+         </th>
       </tr>
 
       {% for item in group.markas %}
@@ -194,18 +181,57 @@
           <span class="text-muted">Нет</span>
           {% endif %}
         </td>
+
+        <td class="text-nowrap">
+          <div class="d-flex align-items-center gap-1">
+            <button
+              type="button"
+              class="btn btn-outline-secondary btn-sm"
+              title="Редактировать марку"
+              aria-label="Редактировать марку {{ item.marka.code }}"
+              data-action="edit-mark"
+              data-mark-id="{{ item.marka.id }}"
+              data-mark-code="{{ item.marka.code | forceescape }}"
+              data-mark-name="{{ item.marka.name | forceescape }}"
+              data-stage-id="{{ item.stage_id }}"
+              data-bureau-ids='{{ item.bureau_ids | tojson }}'
+              data-used-bureau-ids='{{ item.used_bureau_ids | tojson }}'
+            >
+              <span class="btn-icon" aria-hidden="true">
+                {% include "icons/square-pen.svg" %}
+              </span>
+            </button>
+
+            <button
+              type="button"
+              class="btn btn-outline-danger btn-sm"
+              title="Удаление пока недоступно"
+              aria-label="Удаление марки {{ item.marka.code }} пока недоступно"
+              disabled
+            >
+              <span class="btn-icon" aria-hidden="true">
+                {% include "icons/trash.svg" %}
+              </span>
+            </button>
+          </div>
+        </td>
       </tr>
       {% endfor %}
     </tbody>
     {% else %}
     <tbody>
       <tr>
-        <td colspan="3" class="text-muted">
-          В справочнике пока нет марок.
-        </td>
+         <td colspan="4" class="text-muted">
+            В справочнике пока нет марок.
+         </td>
       </tr>
     </tbody>
     {% endfor %}
   </table>
 </div>
+{% endblock %}
+
+{# Логика открытия и заполнения формы редактирования марок. #}
+{% block extra_js %}
+<script src="/static/js/marks_edit.js" defer></script>
 {% endblock %}
