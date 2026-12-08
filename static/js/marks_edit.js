@@ -147,10 +147,73 @@
     }
   }
 
-  if (document.readyState === "loading") {
+if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", reopenModalIfNeeded);
   } else {
     reopenModalIfNeeded();
+  }
+
+  const deleteModalElement = document.getElementById("deleteMarkModal");
+  const deleteForm = deleteModalElement?.querySelector("#deleteMarkForm");
+  const deleteMarkCode = deleteModalElement?.querySelector("#deleteMarkCode");
+  const deleteMarkName = deleteModalElement?.querySelector("#deleteMarkName");
+  const deleteMarkStage = deleteModalElement?.querySelector("#deleteMarkStage");
+  const confirmDeleteCheckbox = deleteModalElement?.querySelector(
+    "#confirmDeleteMarkCheckbox"
+  );
+  const deleteSubmitButton = deleteModalElement?.querySelector(
+    "#deleteMarkSubmitButton"
+  );
+
+  // Подставляем данные выбранной марки в одно общее окно подтверждения,
+  // чтобы не плодить отдельную форму в каждой строке таблицы.
+  if (deleteModalElement && deleteForm) {
+    document.addEventListener("click", (event) => {
+      const deleteButton = event.target.closest('[data-action="delete-mark"]');
+
+      if (!deleteButton) {
+        return;
+      }
+
+      if (deleteMarkCode) {
+        deleteMarkCode.textContent = deleteButton.dataset.markCode || "";
+      }
+      if (deleteMarkName) {
+        deleteMarkName.textContent = deleteButton.dataset.markName || "";
+      }
+      if (deleteMarkStage) {
+        deleteMarkStage.textContent = deleteButton.dataset.stageName || "";
+      }
+
+      // При каждом открытии сбрасываем подтверждение и блокируем кнопку удаления,
+      // чтобы исключить случайное удаление по двойному клику или нажатию Enter.
+      if (confirmDeleteCheckbox) {
+        confirmDeleteCheckbox.checked = false;
+      }
+      if (deleteSubmitButton) {
+        deleteSubmitButton.disabled = Boolean(confirmDeleteCheckbox);
+      }
+
+      deleteForm.action = `/admin/marks/${deleteButton.dataset.markId}/delete`;
+      bootstrap.Modal.getOrCreateInstance(deleteModalElement).show();
+    });
+
+    confirmDeleteCheckbox?.addEventListener("change", () => {
+      if (deleteSubmitButton) {
+        deleteSubmitButton.disabled = !confirmDeleteCheckbox.checked;
+      }
+    });
+
+    // Дополнительная защита на случай программного или клавиатурного submit
+    // без установленного флажка подтверждения.
+    deleteForm.addEventListener("submit", (event) => {
+      if (confirmDeleteCheckbox && !confirmDeleteCheckbox.checked) {
+        event.preventDefault();
+        if (deleteSubmitButton) {
+          deleteSubmitButton.disabled = true;
+        }
+      }
+    });
   }
 })();
 

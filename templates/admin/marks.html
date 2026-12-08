@@ -202,17 +202,37 @@
               </span>
             </button>
 
+{% if item.composition_count %}
             <button
               type="button"
               class="btn btn-outline-danger btn-sm"
-              title="Удаление пока недоступно"
-              aria-label="Удаление марки {{ item.marka.code }} пока недоступно"
+              title="Нельзя удалить: марка используется в составе проекта"
+              aria-label="Удаление марки {{ item.marka.code }} недоступно: используется в составе проекта"
               disabled
             >
               <span class="btn-icon" aria-hidden="true">
                 {% include "icons/trash.svg" %}
               </span>
             </button>
+            {% else %}
+            {# Передаём данные марки в data-атрибутах, чтобы модалка подтверждения
+               показывала конкретную марку и отправляла POST на её ID. #}
+            <button
+              type="button"
+              class="btn btn-outline-danger btn-sm"
+              title="Удалить марку"
+              aria-label="Удалить марку {{ item.marka.code }}"
+              data-action="delete-mark"
+              data-mark-id="{{ item.marka.id }}"
+              data-mark-code="{{ item.marka.code | forceescape }}"
+              data-mark-name="{{ item.marka.name | forceescape }}"
+              data-stage-name="{{ group.stage_name | forceescape }}"
+            >
+              <span class="btn-icon" aria-hidden="true">
+                {% include "icons/trash.svg" %}
+              </span>
+            </button>
+            {% endif %}
           </div>
         </td>
       </tr>
@@ -228,6 +248,82 @@
     </tbody>
     {% endfor %}
   </table>
+</div>
+
+{# Единое модальное окно подтверждения удаления марки по образцу удаления
+   проекта: форма отправляет POST на /admin/marks/<id>/delete с PRG 303. #}
+<div
+  class="modal fade"
+  id="deleteMarkModal"
+  tabindex="-1"
+  aria-labelledby="deleteMarkModalLabel"
+  aria-hidden="true"
+>
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content border-0 shadow">
+      <div class="modal-header bg-danger text-white">
+        <h2 class="modal-title fs-5" id="deleteMarkModalLabel">
+          Подтверждение удаления
+        </h2>
+        <button
+          type="button"
+          class="btn-close btn-close-white"
+          data-bs-dismiss="modal"
+          aria-label="Закрыть"
+        ></button>
+      </div>
+
+      <div class="modal-body">
+        <p class="mb-2">
+          Вы действительно хотите удалить марку
+          <strong id="deleteMarkCode" class="text-danger"></strong>
+          (<span id="deleteMarkStage"></span>)?
+        </p>
+        <p class="mb-0 small text-muted">
+          Название: <span id="deleteMarkName"></span>. При удалении будут
+          сняты привязки марки к бюро и стадии.
+        </p>
+      </div>
+
+      <div class="modal-footer bg-light justify-content-between">
+        {# Явное подтверждение защищает от случайного удаления по двойному клику:
+           кнопка отправки разблокируется только после установки флажка. #}
+        <div class="form-check m-0">
+          <input
+            class="form-check-input"
+            type="checkbox"
+            id="confirmDeleteMarkCheckbox"
+          >
+          <label
+            class="form-check-label fw-semibold"
+            for="confirmDeleteMarkCheckbox"
+          >
+            Подтвердить
+          </label>
+        </div>
+
+        <div class="d-flex align-items-center gap-2">
+          <button
+            type="button"
+            class="btn btn-secondary"
+            data-bs-dismiss="modal"
+          >
+            Отмена
+          </button>
+          <form id="deleteMarkForm" method="post" action="">
+            <button
+              type="submit"
+              id="deleteMarkSubmitButton"
+              class="btn btn-danger"
+              disabled
+            >
+              Удалить
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
 </div>
 {% endblock %}
 
