@@ -15,6 +15,9 @@ class Settings(BaseSettings):
         env_file=".env",
         extra="ignore"  # <- ДОБАВЬ ЭТУ СТРОКУ
     )
+import os
+from pathlib import Path
+
 
 # Создаем экземпляр настроек, который будем импортировать
 settings = Settings()
