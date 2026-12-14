@@ -193,7 +193,7 @@ async def _load_marks_page_data(db: AsyncSession) -> dict:
     for marka_id, bureau_id in used_rows:
         used_bureau_ids.setdefault(marka_id, set()).add(bureau_id)
 
-    stage_order = ("РД", "ПД", "Без стадии", "ПД/РД")
+    stage_order = ("РД", "ПД", "Без стадии", "ПД/РД", "ПП")
     grouped = {}
 
     for marka, stage_id, stage_name, composition_count in rows:
