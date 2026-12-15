@@ -801,7 +801,8 @@
 /* На странице создания состава выпадающий список проектов должен выходить
    за границы section-content. Остальные страницы сохраняют защиту
    от горизонтального переполнения общего контейнера. */
-.section-content:has(#composition-create-root) {
+.section-content:has(#composition-create-root),
+.section-content:has(#composition-root) {
     overflow: visible;
 }
 /* ================================================================
