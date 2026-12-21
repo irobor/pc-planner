@@ -2,12 +2,12 @@
 -- PostgreSQL database dump
 --
 
-\restrict 0J8wOR2Xc8qCYFwcBeEDN9uJx9FuMnCCRdxqFyL8pEdEb1HJY4dYG9anseSt7q7
+\restrict xlUwpWQVb2daEMCWNEuOyyTbdcOMil4DzqRY7pAt2baycf0qxa0wNGwUMRoRGo9
 
 -- Dumped from database version 18.0
 -- Dumped by pg_dump version 18.0
 
--- Started on 2026-12-11 11:28:41
+-- Started on 2026-12-16 14:38:50
 
 SET statement_timeout = 0;
 SET lock_timeout = 0;
@@ -4370,11 +4370,11 @@ ALTER TABLE ONLY public.workshops
 REVOKE USAGE ON SCHEMA public FROM PUBLIC;
 
 
--- Completed on 2026-12-11 11:28:41
+-- Completed on 2026-12-16 14:38:50
 
 --
 -- PostgreSQL database dump complete
 --
 
-\unrestrict 0J8wOR2Xc8qCYFwcBeEDN9uJx9FuMnCCRdxqFyL8pEdEb1HJY4dYG9anseSt7q7
+\unrestrict xlUwpWQVb2daEMCWNEuOyyTbdcOMil4DzqRY7pAt2baycf0qxa0wNGwUMRoRGo9
 
