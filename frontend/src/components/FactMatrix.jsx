@@ -472,7 +472,9 @@ export default function FactMatrix() {
                   {data.days.map((day) => (
                     <td
                       key={day.work_date}
-                      className={`fact-matrix__tab fact-matrix__day--${day.state}`}
+                      className={`fact-matrix__tab fact-matrix__day--${day.state}${
+                        day.work_date === data.today ? ' fact-matrix__day--today' : ''
+                      }`}
                     >
                       {day.state === 'absence' ? day.tab_letter : ''}
                     </td>
