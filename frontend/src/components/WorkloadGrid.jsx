@@ -525,6 +525,10 @@ export default function WorkloadGrid({ departmentId, today, canEdit }) {
     [rejections]
   );
 
+  // Только факт владельца по тому же пакету и на ту же дату запирает план.
+  const hasPackageFact = (employeeId, packageId, iso) =>
+    index.factByKey.has(`${employeeId}|${packageId}|${iso}`);
+
   const shiftWindow = (days) => {
     const next = shiftIso(windowStart, days);
     if (grid && next < grid.horizon_from) {
@@ -573,6 +577,7 @@ export default function WorkloadGrid({ departmentId, today, canEdit }) {
   };
 
   const discard = () => {
+    setError(null);
     setPending(new Map());
     setRejections([]);
   };
@@ -643,7 +648,7 @@ export default function WorkloadGrid({ departmentId, today, canEdit }) {
     if (d.mode === 'remove') {
       // Снять можно уже установленный план: в том числе за бывшим
       // исполнителем и в закрытом пакете — сервер это разрешит.
-      allowed = hasPlan;
+      allowed = hasPlan && !hasPackageFact(employeeId, packageId, iso);
     } else {
       // Поставить может только текущий исполнитель, на свободную дату
       // пакета, пропуская уже установленные дни.
@@ -799,7 +804,7 @@ export default function WorkloadGrid({ departmentId, today, canEdit }) {
     };
   }, [onDragMove, endDrag]);
 
-  if (error) {
+  if (error && !grid) {
     return (
       <div className="alert alert-danger" role="alert">
         {error}
@@ -875,6 +880,12 @@ export default function WorkloadGrid({ departmentId, today, canEdit }) {
           </button>
         </div>
       </div>
+
+      {error && (
+        <div className="alert alert-danger py-2" role="alert">
+          Не удалось подтвердить сохранение. {error}
+        </div>
+      )}
 
       {rejections.length > 0 && (
         <div className="alert alert-warning py-2" role="alert">
@@ -1056,15 +1067,13 @@ export default function WorkloadGrid({ departmentId, today, canEdit }) {
                             cellId(row.package_id, employee.id, iso)
                           );
 
-                          // Снять можно всегда: операция ничего не
-                          // создаёт и никого не занимает. Именно это
-                          // делает выполнимым правило «освободите дату
-                          // и ставьте заново» — план мог остаться за
-                          // прежним исполнителем.
-                          let clickable = canEdit && hasPlan && !saving;
+                          const hasFact = hasPackageFact(employee.id, row.package_id, iso);
+                          let clickable = canEdit && hasPlan && !hasFact && !saving;
                           let title;
 
-                          if (!hasPlan) {
+                          if (hasPlan && hasFact) {
+                            title = 'Нельзя снять план. По этому пакету уже отмечен факт за этот день.';
+                          } else if (!hasPlan) {
                             // Поставить может только текущий
                             // исполнитель: сервер берёт человека из
                             // пакета, и клик по чужой строке завёл бы
@@ -1098,9 +1107,7 @@ export default function WorkloadGrid({ departmentId, today, canEdit }) {
                             <PackageCell
                               key={iso}
                               hasPlan={hasPlan}
-                              hasFact={index.factByKey.has(
-                                `${employee.id}|${row.package_id}|${iso}`
-                              )}
+                              hasFact={hasFact}
                               pending={pendingOp}
                               dayState={day?.state}
                               rejected={rejectedKeys.has(packageKey)}
