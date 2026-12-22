@@ -512,6 +512,9 @@
 .workload-grid__cell {
     padding: 0.15rem 0.2rem;
     vertical-align: middle;
+    /* Запрет выделения текста браузером при протяжке мыши по ячейкам. */
+    user-select: none;
+    -webkit-user-select: none;
 }
 
 /* Выходные и праздники. Приглушение фоном, а не цветом текста: ячейка

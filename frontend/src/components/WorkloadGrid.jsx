@@ -158,13 +158,17 @@ function buildIndex(grid) {
   }
 
   const rowsByEmployee = new Map();
+  const rowsByPackage = new Map();
   for (const row of grid.rows) {
     const list = rowsByEmployee.get(row.employee_id) || [];
     list.push(row);
     rowsByEmployee.set(row.employee_id, list);
+    const byPackage = rowsByPackage.get(row.employee_id) || new Map();
+    byPackage.set(row.package_id, row);
+    rowsByPackage.set(row.employee_id, byPackage);
   }
 
-  return { dayByKey, ownerBySetDay, factByKey, rowsByEmployee };
+  return { dayByKey, ownerBySetDay, factByKey, rowsByEmployee, rowsByPackage };
 }
 
 /**
@@ -230,7 +234,9 @@ function PackageCell({
   clickable,
   title,
   columnClasses,
+  dataCellId,
   onClick,
+  onPointerDown,
 }) {
   const classes = [...columnClasses];
   if (dayState === 'nonwork') {
@@ -264,7 +270,9 @@ function PackageCell({
     <td
       className={classes.join(' ')}
       title={title}
+      data-cell-id={dataCellId}
       onClick={clickable ? onClick : undefined}
+      onPointerDown={clickable ? onPointerDown : undefined}
     >
       <span className={`workload-bar${planClass}`} />
       <span className={`workload-bar${factClass}`} />
@@ -368,6 +376,24 @@ export default function WorkloadGrid({ departmentId, today, canEdit }) {
   // после загрузки подвести ленту к текущей дате.
   const scrollRef = useRef(null);
   const todayRef = useRef(null);
+  // Состояние протяжки: активность, режим ('add'|'remove'), начальный
+  // пакет/сотрудник/день, пройденные ключи, флаг подавления следующего
+  // клика, последняя известная позиция курсора, накопленные операции и
+  // признак того, было ли хоть одно движение (отличие протяжки от
+  // одиночного клика — иначе первая ячейка переключится дважды: в
+  // pointerdown и в click).
+  const dragRef = useRef({
+    active: false,
+    mode: null,
+    startPackageId: null,
+    startEmployeeId: null,
+    startIso: null,
+    visited: new Set(),
+    suppressNextClick: false,
+    lastDragPos: null,
+    pendingOps: [],
+    moved: false,
+  });
   // Окно, к которому лента уже подведена. Перечитывание после
   // сохранения меняет grid, но не окно, — по этой пометке эффект
   // понимает, что двигать ленту не нужно.
@@ -592,6 +618,186 @@ export default function WorkloadGrid({ departmentId, today, canEdit }) {
       setSaving(false);
     }
   };
+
+  // Проверить и запланировать операцию протяжки для одной ячейки.
+  // Ячейка добавляется не более одного раза за операцию (visited) и
+  // только если она принадлежит исходному сотруднику и пакету. Операции
+  // накапливаются в d.pendingOps и применяются одним функциональным
+  // обновлением setPending — без отдельной копии Map на каждую ячейку и
+  // без побочных эффектов внутри самого обновления.
+  const considerDragCell = (packageId, employeeId, iso) => {
+    const d = dragRef.current;
+    const key = cellId(packageId, employeeId, iso);
+    if (d.visited.has(key)) {
+      return;
+    }
+    const day = index.dayByKey.get(dayKey(employeeId, iso));
+    const row = index.rowsByPackage.get(employeeId)?.get(packageId);
+    if (!row || packageId !== d.startPackageId || employeeId !== d.startEmployeeId) {
+      return;
+    }
+    const packageKey = planKey(packageId, iso);
+    const owner = effectiveOwner.get(packageKey);
+    const hasPlan = owner === employeeId;
+    let allowed = false;
+    if (d.mode === 'remove') {
+      // Снять можно уже установленный план: в том числе за бывшим
+      // исполнителем и в закрытом пакете — сервер это разрешит.
+      allowed = hasPlan;
+    } else {
+      // Поставить может только текущий исполнитель, на свободную дату
+      // пакета, пропуская уже установленные дни.
+      allowed =
+        !BLOCKED_STATES.has(day?.state) &&
+        !hasPlan &&
+        row.is_executor &&
+        row.allows_plan &&
+        owner === undefined &&
+        !busyDays.has(dayKey(employeeId, iso));
+    }
+    if (!allowed) {
+      return;
+    }
+    d.visited.add(key);
+    d.pendingOps.push({ key, operation: d.mode });
+  };
+
+  const onCellPointerDown = (e, packageId, employeeId, iso, hasPlan) => {
+    if (e.pointerType !== 'mouse' || e.button !== 0 || dragRef.current.active) return;
+    e.preventDefault();
+    const d = dragRef.current;
+    d.pointerId = e.pointerId;
+    d.active = true;
+    d.mode = hasPlan ? 'remove' : 'add';
+    d.startPackageId = Number(packageId);
+    d.startEmployeeId = Number(employeeId);
+    d.startIso = iso;
+    d.visited = new Set();
+    d.suppressNextClick = false;
+    d.lastDragPos = { x: e.clientX, y: e.clientY };
+    d.pendingOps = [];
+    d.moved = false;
+  };
+
+  const onDragMove = useCallback(
+    (e) => {
+      const d = dragRef.current;
+      if (!d.active || !index || e.pointerId !== d.pointerId || !(e.buttons & 1)) {
+        return;
+      }
+      // Дрожание мыши внутри исходной ячейки оставляем обычному click.
+      const targetCell = document.elementFromPoint(e.clientX, e.clientY)?.closest('td[data-cell-id]');
+      if (!targetCell) return;
+      const [pkg, emp, date] = targetCell.dataset.cellId.split('|');
+      if (Number(pkg) !== d.startPackageId || Number(emp) !== d.startEmployeeId) return;
+      if (!d.moved && date === d.startIso) return;
+      d.suppressNextClick = true;
+
+      const clientX = e.clientX;
+      const clientY = e.clientY;
+      const prev = d.lastDragPos;
+
+      // Первая ячейка операции фиксируется при первом движении. Одиночный
+      // клик (без движения) не попадает сюда, поэтому первая ячейка не
+      // переключается дважды — и в pointerdown, и в click.
+      if (!d.moved) {
+        d.moved = true;
+        considerDragCell(d.startPackageId, d.startEmployeeId, d.startIso);
+      }
+
+      // Гарантированно обрабатываем все даты между предыдущей и текущей
+      // позицией курсора, включая движение в обратном направлении.
+      // elementFromPoint на одном событии pointermove может пропустить
+      // промежуточные ячейки при быстрой мыши, поэтому идём по прямой с
+      // шагом, меньшим ширины самой узкой ячейки дня.
+      if (prev) {
+        const dx = clientX - prev.x;
+        const dy = clientY - prev.y;
+        const distance = Math.hypot(dx, dy);
+        if (distance > 0) {
+          const step = 4;
+          const steps = Math.max(1, Math.ceil(distance / step));
+          for (let i = 1; i <= steps; i = i + 1) {
+            const t = i / steps;
+            const target = document.elementFromPoint(
+              prev.x + dx * t,
+              prev.y + dy * t
+            );
+            if (!target) {
+              continue;
+            }
+            const cell = target.closest('td[data-cell-id]');
+            if (!cell) {
+              continue;
+            }
+            const [pId, eId, iso] = cell.dataset.cellId.split('|');
+            considerDragCell(Number(pId), Number(eId), iso);
+          }
+        }
+      }
+      d.lastDragPos = { x: clientX, y: clientY };
+
+      // Одно функциональное обновление pending на все накопленные за
+      // событие операции — без отдельной копии Map на каждую ячейку.
+      if (d.pendingOps.length > 0) {
+        const ops = d.pendingOps;
+        d.pendingOps = [];
+        setRejections([]);
+        setPending((previous) => {
+          const next = new Map(previous);
+          for (const { key, operation } of ops) {
+            // Обратное действие отменяет несохранённое изменение.
+            if (next.has(key)) next.delete(key);
+            else next.set(key, operation);
+          }
+          return next;
+        });
+      }
+    },
+    [index, effectiveOwner, busyDays]
+  );
+
+  const endDrag = useCallback(() => {
+    const d = dragRef.current;
+    if (!d.active) {
+      return;
+    }
+    d.active = false;
+    d.mode = null;
+    d.startPackageId = null;
+    d.startEmployeeId = null;
+    d.startIso = null;
+    d.visited = new Set();
+    d.lastDragPos = null;
+    d.pendingOps = [];
+    d.moved = false;
+  }, []);
+
+  useEffect(() => {
+    const onUp = (e) => {
+      if (e.pointerId != null && e.pointerId !== dragRef.current.pointerId) return;
+      // Завершение протяжки: отпускание кнопки, выход мыши за пределы
+      // окна, потеря фокуса или отмена события.
+      endDrag();
+    };
+    const onDragStart = (e) => {
+      if (dragRef.current.active) e.preventDefault();
+    };
+    window.addEventListener('pointermove', onDragMove);
+    window.addEventListener('pointerup', onUp);
+    window.addEventListener('pointerleave', onUp);
+    window.addEventListener('pointercancel', onUp);
+    window.addEventListener('blur', onUp);
+    window.addEventListener('dragstart', onDragStart);
+    return () => {
+      window.removeEventListener('pointermove', onDragMove);
+      window.removeEventListener('pointerup', onUp);
+      window.removeEventListener('pointerleave', onUp);
+      window.removeEventListener('pointercancel', onUp);
+      window.removeEventListener('blur', onUp);
+      window.removeEventListener('dragstart', onDragStart);
+    };
+  }, [onDragMove, endDrag]);
 
   if (error) {
     return (
@@ -905,14 +1111,32 @@ export default function WorkloadGrid({ departmentId, today, canEdit }) {
                                 iso,
                                 today
                               )}
-                              onClick={() =>
-                                toggleCell(
+                              dataCellId={cellId(
+                                row.package_id,
+                                employee.id,
+                                iso
+                              )}
+                              onPointerDown={(e) =>
+                                onCellPointerDown(
+                                  e,
                                   row.package_id,
                                   employee.id,
                                   iso,
                                   hasPlan
                                 )
                               }
+                              onClick={() => {
+                                if (dragRef.current.suppressNextClick) {
+                                  dragRef.current.suppressNextClick = false;
+                                  return;
+                                }
+                                toggleCell(
+                                  row.package_id,
+                                  employee.id,
+                                  iso,
+                                  hasPlan
+                                );
+                              }}
                             />
                           );
                         })}
