@@ -528,7 +528,8 @@
 
 .workload-grid__employee > th,
 .workload-grid__employee > td {
-    border-top: 2px solid var(--bs-border-color);
+    border-top: 1px solid #cbdcf1;
+    border-bottom: 1px solid #cbdcf1;
 }
 
 .workload-grid__name--set {
@@ -560,15 +561,32 @@
     background-color: var(--plan-bg);
 }
 
-/* Факт по плану — зелёный: сделано то, что планировалось. */
+/* Факт по плану — базовый зелёный для строк пакетов. */
 .workload-bar--fact {
     background-color: var(--fact-bg);
 }
 
-/* Факт вне плана — оранжевый: человек подхватил работу, на которую его
-   не планировали. Единственный случай, где отклонение помечено цветом. */
+/* Факт вне плана — базовый оранжевый для строк пакетов. */
 .workload-bar--offplan {
     background-color: var(--offplan-bg);
+}
+
+/* Более насыщенные цвета факта в сводной строке инженера. */
+.workload-grid__employee .workload-bar--fact {
+    background-color: #5bca52;
+}
+
+.workload-grid__employee .workload-bar--offplan {
+    background-color: #ffb300;
+}
+/* Насыщенные цвета образцов во второй строке легенды —
+   «Строка сотрудника». Первую легенду не затрагиваем. */
+.workload-legend + .workload-legend .workload-bar--fact {
+    background-color: #5bca52;
+}
+
+.workload-legend + .workload-legend .workload-bar--offplan {
+    background-color: #ffb300;
 }
 
 /* Строка сотрудника: контур — на день стоит план. Заливку (факт) дают
@@ -701,8 +719,46 @@
        последует за основным цветом, если он когда-нибудь сменится. */
     --bs-table-bg-type: rgba(var(--bs-primary-rgb), 0.06);
     background-color: rgba(var(--bs-primary-rgb), 0.06);
+    /* Две вертикальные линии по границам столбца «сегодня» —
+       через всю высоту сетки, включая заголовок даты и строки
+       пакетов. border-box не меняет ширину колонок. */
+    border-left: 2px solid var(--bs-primary);
+    border-right: 2px solid var(--bs-primary);
+}
+/* ================================================================
+   Сводная строка инженера — вариант A
+   ================================================================ */
+
+/* Общий фон сводной строки */
+.workload-grid__employee > th,
+.workload-grid__employee > td {
+    --bs-table-bg-type: #eef5ff;
+    background-color: #eef5ff;
 }
 
+/* Закреплённая колонка имени */
+.workload-grid__employee > .workload-grid__name {
+    --bs-table-bg-type: #eef5ff;
+    background-color: #eef5ff;
+}
+
+/* Закреплённая колонка количества дней */
+.workload-grid__employee > .workload-grid__days {
+    --bs-table-bg-type: #eef5ff;
+    background-color: #eef5ff;
+}
+
+/* Выходные и праздники сохраняют серую подложку */
+.workload-grid__employee > .workload-grid__cell--nonwork {
+    --bs-table-bg-type: var(--bs-tertiary-bg);
+    background-color: var(--bs-tertiary-bg);
+}
+
+/* Сегодня сохраняет синюю подсветку */
+.workload-grid__employee > .workload-grid__cell--today {
+    --bs-table-bg-type: rgba(var(--bs-primary-rgb), 0.06);
+    background-color: rgba(var(--bs-primary-rgb), 0.06);
+}
 
 /* ================================================================
    Каркас раздела: фиксированный сайдбар + содержимое на остаток.
@@ -747,7 +803,13 @@
     min-width: 0;
     overflow-x: hidden;
 }
-
+/* На странице создания состава выпадающий список проектов должен выходить
+   за границы section-content. Остальные страницы сохраняют защиту
+   от горизонтального переполнения общего контейнера. */
+.section-content:has(#composition-create-root),
+.section-content:has(#composition-root) {
+    overflow: visible;
+}
 /* ================================================================
    Матрица факта инженера (главная) — FactMatrix.jsx.
    Дописать в конец app/static/css/style.css.
@@ -1107,4 +1169,210 @@ thead .fact-matrix__day--today {
     width: 18rem;
     min-width: 18rem;
     max-width: 18rem;
+}
+
+
+
+/* ==========================================================================
+   Flash / Toast — одноразовые уведомления FastAPI.
+   Цвет фона, иконки и боковой полосы отражает категорию сообщения.
+   ========================================================================== */
+
+/* Контейнер располагает уведомления справа сверху, не перекрывая
+   содержимое страницы и оставляя отступ от краёв окна. */
+#toast-container {
+    z-index: 1090;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    width: min(34rem, calc(100vw - 2rem));
+    pointer-events: none;
+}
+
+/* Общая карточка уведомления. Цветовая полоса и фон задаются
+   отдельными правилами категорий ниже. */
+.toast-notification {
+    display: flex;
+    align-items: stretch;
+    gap: 1rem;
+    padding: 1rem 1.1rem;
+    border: 1px solid var(--toast-border);
+    border-left: 6px solid var(--toast-accent);
+    border-radius: var(--bs-border-radius-xl);
+    background-color: var(--toast-bg);
+    color: var(--bs-body-color);
+    box-shadow: 0 0.5rem 1.25rem rgba(0, 0, 0, 0.14);
+    pointer-events: auto;
+    opacity: 0;
+    transform: translateX(1rem);
+    transition:
+        opacity 0.2s ease,
+        transform 0.2s ease;
+}
+
+/* Появление и закрытие сохраняют прежнюю механику flash.js. */
+.toast-notification--visible {
+    opacity: 1;
+    transform: translateX(0);
+}
+
+.toast-notification--leaving {
+    opacity: 0;
+    transform: translateX(1rem);
+}
+
+/* Ошибка: светло-красная подложка и красные акценты. */
+.toast-notification--error {
+    --toast-accent: #dc2626;
+    --toast-bg: #fff1f2;
+    --toast-border: #f3cbd0;
+    --toast-icon-bg: #fecdd3;
+}
+
+/* Успех: светло-зелёная подложка и зелёные акценты. */
+.toast-notification--success {
+    --toast-accent: #16a34a;
+    --toast-bg: #f0fdf4;
+    --toast-border: #ccebd5;
+    --toast-icon-bg: #dcfce7;
+}
+
+/* Предупреждение: светло-жёлтая подложка. */
+.toast-notification--warning {
+    --toast-accent: #d97706;
+    --toast-bg: #fffbeb;
+    --toast-border: #f5dfb2;
+    --toast-icon-bg: #fef3c7;
+}
+
+/* Информация: светло-голубая подложка. */
+.toast-notification--info {
+    --toast-accent: #0284c7;
+    --toast-bg: #f0f9ff;
+    --toast-border: #c9e6f5;
+    --toast-icon-bg: #e0f2fe;
+}
+
+/* Круглая иконка отделена от текста вертикальной линией.
+   Псевдоэлемент создаёт разделитель, не требуя дополнительного HTML. */
+.toast-notification__icon {
+    position: relative;
+    display: grid;
+    flex: 0 0 4rem;
+    place-items: center;
+    align-self: stretch;
+    padding-right: 1rem;
+    color: var(--toast-accent);
+    font-size: 1.5rem;
+    font-weight: 700;
+}
+
+.toast-notification__icon::before {
+    position: absolute;
+    top: 50%;
+    left: 0;
+    z-index: 0;
+    width: 3rem;
+    height: 3rem;
+    border-radius: 50%;
+    background-color: var(--toast-icon-bg);
+    content: "";
+    transform: translateY(-50%);
+}
+
+.toast-notification__icon::after {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: 1px;
+    background-color: var(--toast-border);
+    content: "";
+}
+
+/* Символ располагается поверх цветного круга. */
+.toast-notification__icon {
+    isolation: isolate;
+}
+
+.toast-notification__icon::before {
+    z-index: -1;
+}
+
+/* Заголовок и текст располагаются друг под другом. */
+.toast-notification__content {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    justify-content: center;
+    gap: 0.2rem;
+    min-width: 0;
+    padding: 0.1rem 0;
+}
+
+.toast-notification__title {
+    color: var(--toast-accent);
+    font-size: 1rem;
+    font-weight: 700;
+    line-height: 1.35;
+}
+
+.toast-notification__message {
+    min-width: 0;
+    overflow-wrap: anywhere;
+    line-height: 1.45;
+}
+
+/* Кнопка закрытия остаётся доступной и не сжимается. */
+.toast-notification__close {
+    flex-shrink: 0;
+    align-self: flex-start;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--bs-secondary-color);
+    font-size: 1.5rem;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.toast-notification__close:hover {
+    color: var(--bs-body-color);
+}
+
+.toast-notification__close:focus-visible {
+    outline: 2px solid var(--toast-accent);
+    outline-offset: 3px;
+    border-radius: 2px;
+}
+
+/* На узком экране карточка занимает доступную ширину без выхода
+   за границы окна. */
+@media (max-width: 576px) {
+    #toast-container {
+        width: calc(100vw - 1rem);
+        padding: 0.5rem !important;
+    }
+
+    .toast-notification {
+        gap: 0.75rem;
+        padding: 0.85rem;
+    }
+
+    .toast-notification__icon {
+        flex-basis: 3.5rem;
+        padding-right: 0.75rem;
+    }
+
+    .toast-notification__icon::before {
+        width: 2.5rem;
+        height: 2.5rem;
+    }
+}
+
+/* Учитываем системную настройку уменьшения анимации. */
+@media (prefers-reduced-motion: reduce) {
+    .toast-notification {
+        transition: none;
+    }
 }

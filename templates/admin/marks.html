@@ -1,0 +1,333 @@
+{# Страница использует общую административную оболочку. #}
+{% extends "layouts/admin.html" %}
+
+{% block title %}Справочник марок{% endblock %}
+
+{% block section_content %}
+<h1 class="h4 mb-3">Справочник марок</h1>
+<div class="d-flex justify-content-end mb-3">
+  <button
+    type="button"
+    class="btn btn-primary"
+    data-bs-toggle="modal"
+    data-bs-target="#addMarkModal"
+  >
+    <span aria-hidden="true">+</span>
+    Добавить марку
+  </button>
+</div>
+
+
+<div
+  class="modal fade"
+  id="addMarkModal"
+  tabindex="-1"
+  aria-labelledby="addMarkModalLabel"
+  aria-hidden="true"
+  data-reopen-on-load="{{ 'true' if form_values else 'false' }}"
+>
+  <div class="modal-dialog modal-lg modal-dialog-scrollable">
+    <div class="modal-content">
+      <form method="post" action="/admin/marks">
+        <div class="modal-header">
+          <h2 class="modal-title fs-5" id="addMarkModalLabel">
+            Добавить марку
+          </h2>
+          <button
+            type="button"
+            class="btn-close"
+            data-bs-dismiss="modal"
+            aria-label="Закрыть"
+          ></button>
+        </div>
+
+        <div class="modal-body">
+          <div class="row g-3 mb-3">
+            <div class="col-md-3">
+              <label for="mark-code" class="form-label">Код</label>
+              <input
+                id="mark-code"
+                name="code"
+                type="text"
+                class="form-control"
+                maxlength="20"
+                required
+                value="{{ form_values.get('code', '') }}"
+              >
+            </div>
+
+            <div class="col-md-6">
+              <label for="mark-name" class="form-label">Название</label>
+              <input
+                id="mark-name"
+                name="name"
+                type="text"
+                class="form-control"
+                required
+                value="{{ form_values.get('name', '') }}"
+              >
+            </div>
+
+            <div class="col-md-3">
+              <label for="mark-stage" class="form-label">Стадия</label>
+              <select
+                id="mark-stage"
+                name="stage_id"
+                class="form-select"
+                required>
+               <option value="" disabled hidden
+                  {% if not form_values.get('stage_id') %}selected{% endif %}
+                  >
+                  Выберите стадию
+               </option>
+                {% for stage in stages %}
+                <option
+                  value="{{ stage.id }}"
+                  {% if form_values.get('stage_id') == stage.id|string %}
+                    selected
+                  {% endif %}
+                >
+                  {{ stage.stage_name }}
+                </option>
+                {% endfor %}
+              </select>
+            </div>
+          </div>
+
+          <fieldset>
+            <legend class="form-label">Бюро</legend>
+
+            {% for group in bureau_groups %}
+            <div class="mb-2">
+              <div class="small fw-semibold mb-1">
+                {{ group.code }} — {{ group.name }}
+              </div>
+
+              <div class="row g-2">
+                {% for bureau in group.bureaus %}
+                <div class="col-sm-6 col-md-4 col-lg-3">
+                  <div class="form-check">
+                    <input
+                      class="form-check-input"
+                      type="checkbox"
+                      name="bureau_ids"
+                      value="{{ bureau.id }}"
+                      id="bureau-{{ bureau.id }}"
+                      {% if bureau.id in form_values.get('bureau_ids', []) %}
+                        checked
+                      {% endif %}
+                    >
+                    <label
+                      class="form-check-label"
+                      for="bureau-{{ bureau.id }}"
+                    >
+                      {{ bureau.code }} — {{ bureau.name }}
+                    </label>
+                  </div>
+                </div>
+                {% endfor %}
+              </div>
+            </div>
+            {% endfor %}
+          </fieldset>
+        </div>
+
+        <div class="modal-footer">
+          <button
+            type="button"
+            class="btn btn-secondary"
+            data-bs-dismiss="modal"
+          >
+            Отмена
+          </button>
+          <button type="submit" class="btn btn-primary">
+            Добавить марку
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<div class="table-responsive">
+  <table class="table table-sm table-striped table-hover align-middle">
+    <thead class="table-light">
+         <tr>
+            <th scope="col">Марка</th>
+            <th scope="col">Название</th>
+            <th scope="col">В составе</th>
+            <th scope="col">Действия</th>
+         </tr>
+      </thead>
+
+    {% for group in marka_groups %}
+    <tbody>
+      <tr class="table-light">
+         <th scope="rowgroup" colspan="4">
+            {{ group.stage_name }}
+         </th>
+      </tr>
+
+      {% for item in group.markas %}
+      <tr>
+        <td class="text-nowrap">{{ item.marka.code }}</td>
+        <td>{{ item.marka.name }}</td>
+        <td class="text-nowrap">
+          {% if item.composition_count %}
+          <span class="badge text-bg-success">
+            Да ({{ item.composition_count }})
+          </span>
+          {% else %}
+          <span class="text-muted">Нет</span>
+          {% endif %}
+        </td>
+
+        <td class="text-nowrap">
+          <div class="d-flex align-items-center gap-1">
+            <button
+              type="button"
+              class="btn btn-outline-secondary btn-sm"
+              title="Редактировать марку"
+              aria-label="Редактировать марку {{ item.marka.code }}"
+              data-action="edit-mark"
+              data-mark-id="{{ item.marka.id }}"
+              data-mark-code="{{ item.marka.code | forceescape }}"
+              data-mark-name="{{ item.marka.name | forceescape }}"
+              data-stage-id="{{ item.stage_id }}"
+              data-bureau-ids='{{ item.bureau_ids | tojson }}'
+              data-used-bureau-ids='{{ item.used_bureau_ids | tojson }}'
+            >
+              <span class="btn-icon" aria-hidden="true">
+                {% include "icons/square-pen.svg" %}
+              </span>
+            </button>
+
+{% if item.composition_count %}
+            <button
+              type="button"
+              class="btn btn-outline-danger btn-sm"
+              title="Нельзя удалить: марка используется в составе проекта"
+              aria-label="Удаление марки {{ item.marka.code }} недоступно: используется в составе проекта"
+              disabled
+            >
+              <span class="btn-icon" aria-hidden="true">
+                {% include "icons/trash.svg" %}
+              </span>
+            </button>
+            {% else %}
+            {# Передаём данные марки в data-атрибутах, чтобы модалка подтверждения
+               показывала конкретную марку и отправляла POST на её ID. #}
+            <button
+              type="button"
+              class="btn btn-outline-danger btn-sm"
+              title="Удалить марку"
+              aria-label="Удалить марку {{ item.marka.code }}"
+              data-action="delete-mark"
+              data-mark-id="{{ item.marka.id }}"
+              data-mark-code="{{ item.marka.code | forceescape }}"
+              data-mark-name="{{ item.marka.name | forceescape }}"
+              data-stage-name="{{ group.stage_name | forceescape }}"
+            >
+              <span class="btn-icon" aria-hidden="true">
+                {% include "icons/trash.svg" %}
+              </span>
+            </button>
+            {% endif %}
+          </div>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+    {% else %}
+    <tbody>
+      <tr>
+         <td colspan="4" class="text-muted">
+            В справочнике пока нет марок.
+         </td>
+      </tr>
+    </tbody>
+    {% endfor %}
+  </table>
+</div>
+
+{# Единое модальное окно подтверждения удаления марки по образцу удаления
+   проекта: форма отправляет POST на /admin/marks/<id>/delete с PRG 303. #}
+<div
+  class="modal fade"
+  id="deleteMarkModal"
+  tabindex="-1"
+  aria-labelledby="deleteMarkModalLabel"
+  aria-hidden="true"
+>
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content border-0 shadow">
+      <div class="modal-header bg-danger text-white">
+        <h2 class="modal-title fs-5" id="deleteMarkModalLabel">
+          Подтверждение удаления
+        </h2>
+        <button
+          type="button"
+          class="btn-close btn-close-white"
+          data-bs-dismiss="modal"
+          aria-label="Закрыть"
+        ></button>
+      </div>
+
+      <div class="modal-body">
+        <p class="mb-2">
+          Вы действительно хотите удалить марку
+          <strong id="deleteMarkCode" class="text-danger"></strong>
+          (<span id="deleteMarkStage"></span>)?
+        </p>
+        <p class="mb-0 small text-muted">
+          Название: <span id="deleteMarkName"></span>. При удалении будут
+          сняты привязки марки к бюро и стадии.
+        </p>
+      </div>
+
+      <div class="modal-footer bg-light justify-content-between">
+        {# Явное подтверждение защищает от случайного удаления по двойному клику:
+           кнопка отправки разблокируется только после установки флажка. #}
+        <div class="form-check m-0">
+          <input
+            class="form-check-input"
+            type="checkbox"
+            id="confirmDeleteMarkCheckbox"
+          >
+          <label
+            class="form-check-label fw-semibold"
+            for="confirmDeleteMarkCheckbox"
+          >
+            Подтвердить
+          </label>
+        </div>
+
+        <div class="d-flex align-items-center gap-2">
+          <button
+            type="button"
+            class="btn btn-secondary"
+            data-bs-dismiss="modal"
+          >
+            Отмена
+          </button>
+          <form id="deleteMarkForm" method="post" action="">
+            <button
+              type="submit"
+              id="deleteMarkSubmitButton"
+              class="btn btn-danger"
+              disabled
+            >
+              Удалить
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{# Логика открытия и заполнения формы редактирования марок. #}
+{% block extra_js %}
+<script src="/static/js/marks_edit.js" defer></script>
+{% endblock %}

@@ -8,53 +8,7 @@
 {% block section_content %}
 
 
-{# Ошибки приходят кодом в строке запроса: роут делает редирект на 303,
-   чтобы обновление страницы не повторяло отправку формы, а текст
-   собирается здесь — так его не приходится экранировать в URL. #}
-{% if request.query_params.get("error") %}
-{% set error_code = request.query_params.get("error") %}
-<div class="alert alert-danger alert-dismissible" role="alert">
-  {% if error_code == "duplicate" %}
-    Шифр с таким обозначением уже существует.
-  {% elif error_code == "empty" %}
-    Шифр не может быть пустым.
-  {% elif error_code == "self" %}
-    Задание нельзя адресовать самому себе.
-  {% elif error_code == "recipient" %}
-    Адресат не найден в составе этого проекта.
-  {% elif error_code == "executor" %}
-    Исполнитель не числится в подразделении этой марки.
-  {% elif error_code == "status" %}
-    Указан неизвестный статус.
-  {% elif error_code == "release_future" %}
-    Дата выпуска не может быть позже сегодняшней.
-  {% elif error_code == "release_date" %}
-    Не удалось разобрать дату выпуска.
-  {% elif error_code == "released" %}
-    Выпущенный шифр удалить нельзя: документ сдан заказчику.
-  {% elif error_code == "has_plan" %}
-    У одного из пакетов шифра есть план. Снимите плановые дни на экране
-    «План», затем удаляйте.
-  {% elif error_code == "has_fact" %}
-    По одному из пакетов шифра уже отмечена работа. Шифр с фактом удаляет
-    только администратор данных.
-  {% elif error_code == "package_empty" %}
-    Название пакета не может быть пустым.
-  {% elif error_code == "package_duplicate" %}
-    В этом шифре уже есть пакет с таким названием.
-  {% elif error_code == "package_has_plan" %}
-    У пакета есть план. Снимите плановые дни на экране «План», затем
-    удаляйте.
-  {% elif error_code == "package_has_fact" %}
-    По пакету уже отмечена работа. Пакет с фактом удаляет только
-    администратор данных.
-  {% else %}
-    Не удалось выполнить действие.
-  {% endif %}
-  <button type="button" class="btn-close" data-bs-dismiss="alert"
-          aria-label="Закрыть"></button>
-</div>
-{% endif %}
+
 
 
 <h1 class="h4 mb-3">Бюро</h1>

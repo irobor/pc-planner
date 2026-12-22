@@ -36,7 +36,7 @@ from app.models.employee import Employee, EmployeeAssignment
 from app.models.project import Project
 from app.models.user import User
 from app.models.planning import FactCalendarCell, PlanCalendarCell
-from app.web.templates import templates
+from app.web.templates import flash, templates
 
 
 router = APIRouter()
@@ -406,6 +406,7 @@ async def planner_works(
 )
 async def planner_create_set(
     project_id: int,
+    request: Request,
     user: Annotated[User, Depends(RequirePermissionHtml(SET_MANAGE_PERMISSION))],
     scope: Annotated[Scope, Depends(get_scope_html)],
     db: Annotated[AsyncSession, Depends(get_db)],
@@ -459,7 +460,7 @@ async def planner_create_set(
     #    что он непустой. Уникальность обеспечивает БД — см. шаг 6.
     code = marka_full.strip()
     if not code:
-        return _back(project_id, composition_id, "empty")
+        return _back(request, project_id, "empty")
 
     # 4. Адресат задания: должен существовать и лежать В ТОМ ЖЕ проекте.
     #    Проверка здесь, а не в БД: выразить её через CHECK нельзя
@@ -468,7 +469,7 @@ async def planner_create_set(
     #    но проверяем и тут — чтобы вернуть внятное сообщение, а не 500.
     if recipient_id is not None:
         if recipient_id == composition_id:
-            return _back(project_id, composition_id, "self")
+            return _back(request, project_id, "self")
 
         recipient = (
             await db.execute(
@@ -480,7 +481,7 @@ async def planner_create_set(
         ).scalar_one_or_none()
 
         if recipient is None:
-            return _back(project_id, composition_id, "recipient")
+            return _back(request, project_id, "recipient")
 
     # 5. Создание.
     db.add(
@@ -498,28 +499,79 @@ async def planner_create_set(
         await db.commit()
     except IntegrityError:
         await db.rollback()
-        return _back(project_id, composition_id, "duplicate")
+        return _back(request, project_id, "duplicate")
 
-    return _back(project_id, composition_id, None)
+    return _back(request, project_id, None)
 
 
 def _back(
+    request: Request,
     project_id: int,
-    composition_id: int,
     error: Optional[str],
 ) -> RedirectResponse:
-    """Редирект обратно на дерево, при необходимости с кодом ошибки.
+    """Возвращает пользователя на страницу работ выбранного проекта.
 
-    303 See Other, а не 302: после POST браузер обязан сделать GET, иначе
-    обновление страницы повторит отправку формы.
+    Если передан код ошибки, сохраняет соответствующее Flash-уведомление
+    для отображения после редиректа. Текст сообщения определяется здесь,
+    а не передаётся через строку запроса.
 
-    Ошибка передаётся кодом, а не текстом: сообщение собирает шаблон, и
-    его не приходится экранировать в URL.
+    Используется после POST-операций над шифрами и пакетами. Ответ
+    отправляет браузер на GET-запрос с кодом 303 See Other, чтобы
+    обновление страницы не повторяло отправку формы.
+
+    Args:
+        request: Текущий HTTP-запрос, необходимый для сохранения
+            одноразового Flash-уведомления в сессии.
+        project_id: Идентификатор проекта, страницу работ которого
+            нужно открыть после операции.
+        error: Код ошибки из внутреннего набора сообщений. Если
+            равен None, уведомление об ошибке не создаётся.
+
+    Returns:
+        RedirectResponse: Ответ с перенаправлением на страницу работ
+        проекта и статусом 303 See Other.
     """
-    url = f"/planner/works?project={project_id}"
+    error_messages = {
+        "empty": "Шифр не может быть пустым.",
+        "self": "Задание нельзя адресовать самому себе.",
+        "recipient": "Адресат не найден в составе этого проекта.",
+        "duplicate": "Шифр с таким обозначением уже существует.",
+        "release_date": "Не удалось разобрать дату выпуска.",
+        "release_future": "Дата выпуска не может быть позже сегодняшней.",
+        "released": "Выпущенный шифр удалить нельзя: документ сдан заказчику.",
+        "has_plan": (
+            "У одного из пакетов шифра есть план. "
+            "Снимите плановые дни на экране «План», затем удаляйте."
+        ),
+        "has_fact": (
+            "По одному из пакетов шифра уже отмечена работа. "
+            "Шифр с фактом удаляет только администратор данных."
+        ),
+        "package_empty": "Название пакета не может быть пустым.",
+        "executor": "Исполнитель не числится в подразделении этой марки.",
+        "status": "Указан неизвестный статус.",
+        "package_duplicate": "В этом шифре уже есть пакет с таким названием.",
+        "package_has_plan": (
+            "У пакета есть план. Снимите плановые дни на экране «План», "
+            "затем удаляйте."
+        ),
+        "package_has_fact": (
+            "По пакету уже отмечена работа. "
+            "Пакет с фактом удаляет только администратор данных."
+        ),
+    }
+
     if error is not None:
-        url += f"&error={error}&composition={composition_id}"
-    return RedirectResponse(url=url, status_code=status.HTTP_303_SEE_OTHER)
+        flash(
+            request,
+            "error",
+            error_messages.get(error, "Не удалось выполнить действие."),
+        )
+
+    return RedirectResponse(
+        url=f"/planner/works?project={project_id}",
+        status_code=status.HTTP_303_SEE_OTHER,
+    )
 
 @router.post(
     "/planner/works/{project_id}/sets/{set_id}",
@@ -528,6 +580,7 @@ def _back(
 )
 async def planner_update_set(
     project_id: int,
+    request: Request,
     set_id: int,
     user: Annotated[User, Depends(RequirePermissionHtml(SET_MANAGE_PERMISSION))],
     scope: Annotated[Scope, Depends(get_scope_html)],
@@ -594,17 +647,17 @@ async def planner_update_set(
     # 3. Шифр: непустой. Уникальность обеспечивает БД — см. шаг 7.
     code = marka_full.strip()
     if not code:
-        return _back(project_id, composition_id, "empty")
+        return _back(request, project_id, "empty")
 
     # 4. Дата выпуска: не позже сегодняшней — выпуск в будущем
     #    невозможен по смыслу. Неразборчивая дата — понятное сообщение.
     try:
         release_date = _form_date(released_on)
     except ValueError:
-        return _back(project_id, composition_id, "release_date")
+        return _back(request, project_id, "release_date")
 
     if release_date is not None and release_date > date.today():
-        return _back(project_id, composition_id, "release_future")
+        return _back(request, project_id, "release_future")
 
     # 5. Адресат задания. Поле есть всегда (галочка лишь прячет его),
     #    поэтому пустое значение означает «это обычный комплект».
@@ -612,7 +665,7 @@ async def planner_update_set(
 
     if recipient_id is not None:
         if recipient_id == composition_id:
-            return _back(project_id, composition_id, "self")
+            return _back(request, project_id, "self")
 
         recipient = (
             await db.execute(
@@ -624,7 +677,7 @@ async def planner_update_set(
         ).scalar_one_or_none()
 
         if recipient is None:
-            return _back(project_id, composition_id, "recipient")
+            return _back(request, project_id, "recipient")
 
     # 6. Присваиваем. Объект уже в сессии — отдельный UPDATE не нужен,
     #    SQLAlchemy соберёт его сам при commit по изменённым полям.
@@ -639,9 +692,9 @@ async def planner_update_set(
         await db.commit()
     except IntegrityError:
         await db.rollback()
-        return _back(project_id, composition_id, "duplicate")
+        return _back(request, project_id, "duplicate")
 
-    return _back(project_id, composition_id, None)
+    return _back(request, project_id, None)
 
 
 @router.post(
@@ -652,6 +705,7 @@ async def planner_update_set(
 async def planner_delete_set(
     project_id: int,
     set_id: int,
+    request: Request,
     user: Annotated[User, Depends(RequirePermissionHtml(SET_MANAGE_PERMISSION))],
     scope: Annotated[Scope, Depends(get_scope_html)],
     db: Annotated[AsyncSession, Depends(get_db)],
@@ -728,7 +782,7 @@ async def planner_delete_set(
     # 4. Выпущенный шифр — документ, сданный заказчику. Не удаляется
     #    никогда, ни с историей, ни без.
     if mark_set.released_on is not None:
-        return _back(project_id, composition_id, "released")
+        return _back(request, project_id, "released")
 
     # 5. План хоть одного пакета шифра.
     has_plan = (
@@ -741,7 +795,7 @@ async def planner_delete_set(
     ).scalar_one_or_none()
 
     if has_plan is not None:
-        return _back(project_id, composition_id, "has_plan")
+        return _back(request, project_id, "has_plan")
 
     # 6. Факт хоть одного пакета шифра — свидетельство инженера о своей
     #    работе, восстановить его неоткуда. Шифр с фактом удаляет только
@@ -756,7 +810,7 @@ async def planner_delete_set(
     ).scalar_one_or_none()
 
     if has_fact is not None:
-        return _back(project_id, composition_id, "has_fact")
+        return _back(request, project_id, "has_fact")
 
     # 7. Удаление. Core-запросом, а не session.delete(): ORM-удаление
     #    стало бы разбирать связи объекта, а каскад на пакеты, а с ними
@@ -764,7 +818,7 @@ async def planner_delete_set(
     await db.execute(delete(ProjectMarkSet).where(ProjectMarkSet.id == set_id))
     await db.commit()
 
-    return _back(project_id, composition_id, None)
+    return _back(request, project_id, None)
 
 
 @dataclass(frozen=True)
@@ -851,6 +905,7 @@ async def _executor_belongs(
 )
 async def planner_create_package(
     project_id: int,
+    request: Request,
     set_id: int,
     user: Annotated[User, Depends(RequirePermissionHtml(SET_MANAGE_PERMISSION))],
     scope: Annotated[Scope, Depends(get_scope_html)],
@@ -901,14 +956,14 @@ async def planner_create_package(
     #    здесь, чтобы вернуть понятное сообщение, а не 500.
     package_name = name.strip()
     if not package_name:
-        return _back(project_id, composition_id, "package_empty")
+        return _back(request, project_id, "package_empty")
 
     # 4. Исполнитель, если выбран, числится в бюро этой марки.
     new_executor = _form_int(executor_id)
     if new_executor is not None and not await _executor_belongs(
         db, new_executor, department_id
     ):
-        return _back(project_id, composition_id, "executor")
+        return _back(request, project_id, "executor")
 
     db.add(
         WorkPackage(
@@ -925,9 +980,9 @@ async def planner_create_package(
         await db.commit()
     except IntegrityError:
         await db.rollback()
-        return _back(project_id, composition_id, "package_duplicate")
+        return _back(request, project_id, "package_duplicate")
 
-    return _back(project_id, composition_id, None)
+    return _back(request, project_id, None)
 
 
 @router.post(
@@ -937,6 +992,7 @@ async def planner_create_package(
 )
 async def planner_update_package(
     project_id: int,
+    request: Request,
     package_id: int,
     user: Annotated[User, Depends(RequirePermissionHtml(SET_MANAGE_PERMISSION))],
     scope: Annotated[Scope, Depends(get_scope_html)],
@@ -970,14 +1026,14 @@ async def planner_update_package(
 
     package_name = name.strip()
     if not package_name:
-        return _back(project_id, found.composition_id, "package_empty")
+        return _back(request, project_id, "package_empty")
 
     # Статус — значение из справочника, а не произвольное число.
     known_status = (
         await db.execute(select(PackageStatus.id).where(PackageStatus.id == status_id))
     ).first()
     if known_status is None:
-        return _back(project_id, found.composition_id, "status")
+        return _back(request, project_id, "status")
 
     # Исполнитель — три случая, и различие принципиально.
     if executor_id is None:
@@ -988,7 +1044,7 @@ async def planner_update_package(
         if new_executor is not None and not await _executor_belongs(
             db, new_executor, found.department_id
         ):
-            return _back(project_id, found.composition_id, "executor")
+            return _back(request, project_id, "executor")
 
     package.name = package_name
     package.description = (description or "").strip() or None
@@ -999,9 +1055,9 @@ async def planner_update_package(
         await db.commit()
     except IntegrityError:
         await db.rollback()
-        return _back(project_id, found.composition_id, "package_duplicate")
+        return _back(request, project_id, "package_duplicate")
 
-    return _back(project_id, found.composition_id, None)
+    return _back(request, project_id, None)
 
 
 @router.post(
@@ -1011,6 +1067,7 @@ async def planner_update_package(
 )
 async def planner_delete_package(
     project_id: int,
+    request: Request,
     package_id: int,
     user: Annotated[User, Depends(RequirePermissionHtml(SET_MANAGE_PERMISSION))],
     scope: Annotated[Scope, Depends(get_scope_html)],
@@ -1040,7 +1097,7 @@ async def planner_delete_package(
         )
     ).first()
     if has_plan is not None:
-        return _back(project_id, found.composition_id, "package_has_plan")
+        return _back(request, project_id, "package_has_plan")
 
     has_fact = (
         await db.execute(
@@ -1050,12 +1107,12 @@ async def planner_delete_package(
         )
     ).first()
     if has_fact is not None:
-        return _back(project_id, found.composition_id, "package_has_fact")
+        return _back(request, project_id, "package_has_fact")
 
     await db.execute(delete(WorkPackage).where(WorkPackage.id == package_id))
     await db.commit()
 
-    return _back(project_id, found.composition_id, None)
+    return _back(request, project_id, None)
 
 async def _load_manageable_departments(
     db: AsyncSession,
