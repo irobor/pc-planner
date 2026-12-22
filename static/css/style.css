@@ -916,7 +916,9 @@ thead .fact-matrix__code {
 /* Сегодняшний столбец. Правило ниже выходных: если инженер открыл
    страницу в субботу, подсветка «сегодня» важнее. */
 .fact-matrix__day--today {
-    background-color: rgba(var(--bs-primary-rgb), 0.08);
+    background-color: rgba(var(--bs-primary-rgb), 0.06);
+    border-left: 2px solid var(--bs-primary);
+    border-right: 2px solid var(--bs-primary);
 }
 
 thead .fact-matrix__day--today {
