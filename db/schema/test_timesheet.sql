@@ -2,12 +2,12 @@
 -- PostgreSQL database dump
 --
 
-\restrict xlUwpWQVb2daEMCWNEuOyyTbdcOMil4DzqRY7pAt2baycf0qxa0wNGwUMRoRGo9
+\restrict 6XW92ulqof4UMUtF9dPIanvluflUVwLdSdIFrBoAhSfUjCrtSUG2GxpzilVbgBj
 
 -- Dumped from database version 18.0
 -- Dumped by pg_dump version 18.0
 
--- Started on 2026-12-16 14:38:50
+-- Started on 2026-12-23 11:02:38
 
 SET statement_timeout = 0;
 SET lock_timeout = 0;
@@ -32,7 +32,7 @@ SET row_security = off;
 ALTER SCHEMA public OWNER TO postgres;
 
 --
--- TOC entry 5732 (class 0 OID 0)
+-- TOC entry 5734 (class 0 OID 0)
 -- Dependencies: 6
 -- Name: SCHEMA public; Type: COMMENT; Schema: -; Owner: postgres
 --
@@ -49,7 +49,7 @@ CREATE EXTENSION IF NOT EXISTS btree_gist WITH SCHEMA public;
 
 
 --
--- TOC entry 5734 (class 0 OID 0)
+-- TOC entry 5736 (class 0 OID 0)
 -- Dependencies: 2
 -- Name: EXTENSION btree_gist; Type: COMMENT; Schema: -; Owner: 
 --
@@ -332,7 +332,7 @@ CREATE TABLE public.absence_periods (
 ALTER TABLE public.absence_periods OWNER TO postgres;
 
 --
--- TOC entry 5735 (class 0 OID 0)
+-- TOC entry 5737 (class 0 OID 0)
 -- Dependencies: 257
 -- Name: TABLE absence_periods; Type: COMMENT; Schema: public; Owner: postgres
 --
@@ -341,7 +341,7 @@ COMMENT ON TABLE public.absence_periods IS 'Периоды отсутствий 
 
 
 --
--- TOC entry 5736 (class 0 OID 0)
+-- TOC entry 5738 (class 0 OID 0)
 -- Dependencies: 257
 -- Name: COLUMN absence_periods.date_from; Type: COMMENT; Schema: public; Owner: postgres
 --
@@ -350,7 +350,7 @@ COMMENT ON COLUMN public.absence_periods.date_from IS 'Первый день п�
 
 
 --
--- TOC entry 5737 (class 0 OID 0)
+-- TOC entry 5739 (class 0 OID 0)
 -- Dependencies: 257
 -- Name: COLUMN absence_periods.date_to; Type: COMMENT; Schema: public; Owner: postgres
 --
@@ -359,7 +359,7 @@ COMMENT ON COLUMN public.absence_periods.date_to IS 'Последний день
 
 
 --
--- TOC entry 5738 (class 0 OID 0)
+-- TOC entry 5740 (class 0 OID 0)
 -- Dependencies: 257
 -- Name: COLUMN absence_periods.created_by; Type: COMMENT; Schema: public; Owner: postgres
 --
@@ -384,7 +384,7 @@ CREATE SEQUENCE public.absence_periods_id_seq
 ALTER SEQUENCE public.absence_periods_id_seq OWNER TO postgres;
 
 --
--- TOC entry 5739 (class 0 OID 0)
+-- TOC entry 5741 (class 0 OID 0)
 -- Dependencies: 258
 -- Name: absence_periods_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
 --
@@ -411,7 +411,7 @@ CREATE TABLE public.absence_types (
 ALTER TABLE public.absence_types OWNER TO postgres;
 
 --
--- TOC entry 5740 (class 0 OID 0)
+-- TOC entry 5742 (class 0 OID 0)
 -- Dependencies: 259
 -- Name: TABLE absence_types; Type: COMMENT; Schema: public; Owner: postgres
 --
@@ -420,7 +420,7 @@ COMMENT ON TABLE public.absence_types IS 'Справочник видов нея
 
 
 --
--- TOC entry 5741 (class 0 OID 0)
+-- TOC entry 5743 (class 0 OID 0)
 -- Dependencies: 259
 -- Name: COLUMN absence_types.code; Type: COMMENT; Schema: public; Owner: postgres
 --
@@ -429,7 +429,7 @@ COMMENT ON COLUMN public.absence_types.code IS 'Машинный стабиль�
 
 
 --
--- TOC entry 5742 (class 0 OID 0)
+-- TOC entry 5744 (class 0 OID 0)
 -- Dependencies: 259
 -- Name: COLUMN absence_types.name; Type: COMMENT; Schema: public; Owner: postgres
 --
@@ -438,7 +438,7 @@ COMMENT ON COLUMN public.absence_types.name IS 'Человекочитаемое
 
 
 --
--- TOC entry 5743 (class 0 OID 0)
+-- TOC entry 5745 (class 0 OID 0)
 -- Dependencies: 259
 -- Name: COLUMN absence_types.tab_letter; Type: COMMENT; Schema: public; Owner: postgres
 --
@@ -447,7 +447,7 @@ COMMENT ON COLUMN public.absence_types.tab_letter IS 'Буквенный код 
 
 
 --
--- TOC entry 5744 (class 0 OID 0)
+-- TOC entry 5746 (class 0 OID 0)
 -- Dependencies: 259
 -- Name: COLUMN absence_types.blocks_planning; Type: COMMENT; Schema: public; Owner: postgres
 --
@@ -456,7 +456,7 @@ COMMENT ON COLUMN public.absence_types.blocks_planning IS 'true = день не�
 
 
 --
--- TOC entry 5745 (class 0 OID 0)
+-- TOC entry 5747 (class 0 OID 0)
 -- Dependencies: 259
 -- Name: COLUMN absence_types.is_active; Type: COMMENT; Schema: public; Owner: postgres
 --
@@ -465,7 +465,7 @@ COMMENT ON COLUMN public.absence_types.is_active IS 'false = вид неявки
 
 
 --
--- TOC entry 5746 (class 0 OID 0)
+-- TOC entry 5748 (class 0 OID 0)
 -- Dependencies: 259
 -- Name: COLUMN absence_types.t13_code; Type: COMMENT; Schema: public; Owner: postgres
 --
@@ -490,7 +490,7 @@ CREATE SEQUENCE public.absence_types_id_seq
 ALTER SEQUENCE public.absence_types_id_seq OWNER TO postgres;
 
 --
--- TOC entry 5747 (class 0 OID 0)
+-- TOC entry 5749 (class 0 OID 0)
 -- Dependencies: 260
 -- Name: absence_types_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
 --
@@ -522,7 +522,7 @@ CREATE TABLE public.admin_change_items (
 ALTER TABLE public.admin_change_items OWNER TO postgres;
 
 --
--- TOC entry 5748 (class 0 OID 0)
+-- TOC entry 5750 (class 0 OID 0)
 -- Dependencies: 298
 -- Name: TABLE admin_change_items; Type: COMMENT; Schema: public; Owner: postgres
 --
@@ -563,7 +563,7 @@ CREATE TABLE public.admin_changesets (
 ALTER TABLE public.admin_changesets OWNER TO postgres;
 
 --
--- TOC entry 5749 (class 0 OID 0)
+-- TOC entry 5751 (class 0 OID 0)
 -- Dependencies: 296
 -- Name: TABLE admin_changesets; Type: COMMENT; Schema: public; Owner: postgres
 --
@@ -632,7 +632,7 @@ CREATE SEQUENCE public.buildings_id_seq
 ALTER SEQUENCE public.buildings_id_seq OWNER TO postgres;
 
 --
--- TOC entry 5750 (class 0 OID 0)
+-- TOC entry 5752 (class 0 OID 0)
 -- Dependencies: 224
 -- Name: buildings_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
 --
@@ -656,7 +656,7 @@ CREATE TABLE public.day_types (
 ALTER TABLE public.day_types OWNER TO postgres;
 
 --
--- TOC entry 5751 (class 0 OID 0)
+-- TOC entry 5753 (class 0 OID 0)
 -- Dependencies: 261
 -- Name: TABLE day_types; Type: COMMENT; Schema: public; Owner: postgres
 --
@@ -665,7 +665,7 @@ COMMENT ON TABLE public.day_types IS 'Справочник типов дней �
 
 
 --
--- TOC entry 5752 (class 0 OID 0)
+-- TOC entry 5754 (class 0 OID 0)
 -- Dependencies: 261
 -- Name: COLUMN day_types.code; Type: COMMENT; Schema: public; Owner: postgres
 --
@@ -674,7 +674,7 @@ COMMENT ON COLUMN public.day_types.code IS 'Уникальный строков�
 
 
 --
--- TOC entry 5753 (class 0 OID 0)
+-- TOC entry 5755 (class 0 OID 0)
 -- Dependencies: 261
 -- Name: COLUMN day_types.name; Type: COMMENT; Schema: public; Owner: postgres
 --
@@ -683,7 +683,7 @@ COMMENT ON COLUMN public.day_types.name IS 'Наименование типа д
 
 
 --
--- TOC entry 5754 (class 0 OID 0)
+-- TOC entry 5756 (class 0 OID 0)
 -- Dependencies: 261
 -- Name: COLUMN day_types.is_working; Type: COMMENT; Schema: public; Owner: postgres
 --
@@ -708,7 +708,7 @@ CREATE SEQUENCE public.day_types_id_seq
 ALTER SEQUENCE public.day_types_id_seq OWNER TO postgres;
 
 --
--- TOC entry 5755 (class 0 OID 0)
+-- TOC entry 5757 (class 0 OID 0)
 -- Dependencies: 262
 -- Name: day_types_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
 --
@@ -730,7 +730,7 @@ CREATE TABLE public.department_markas (
 ALTER TABLE public.department_markas OWNER TO postgres;
 
 --
--- TOC entry 5756 (class 0 OID 0)
+-- TOC entry 5758 (class 0 OID 0)
 -- Dependencies: 263
 -- Name: TABLE department_markas; Type: COMMENT; Schema: public; Owner: postgres
 --
@@ -754,7 +754,7 @@ CREATE TABLE public.departments (
 ALTER TABLE public.departments OWNER TO postgres;
 
 --
--- TOC entry 5757 (class 0 OID 0)
+-- TOC entry 5759 (class 0 OID 0)
 -- Dependencies: 264
 -- Name: TABLE departments; Type: COMMENT; Schema: public; Owner: postgres
 --
@@ -763,7 +763,7 @@ COMMENT ON TABLE public.departments IS 'Организационная стру�
 
 
 --
--- TOC entry 5758 (class 0 OID 0)
+-- TOC entry 5760 (class 0 OID 0)
 -- Dependencies: 264
 -- Name: COLUMN departments.code; Type: COMMENT; Schema: public; Owner: postgres
 --
@@ -772,7 +772,7 @@ COMMENT ON COLUMN public.departments.code IS 'Краткий код отдела
 
 
 --
--- TOC entry 5759 (class 0 OID 0)
+-- TOC entry 5761 (class 0 OID 0)
 -- Dependencies: 264
 -- Name: COLUMN departments.parent_id; Type: COMMENT; Schema: public; Owner: postgres
 --
@@ -797,7 +797,7 @@ CREATE SEQUENCE public.departments_id_seq
 ALTER SEQUENCE public.departments_id_seq OWNER TO postgres;
 
 --
--- TOC entry 5760 (class 0 OID 0)
+-- TOC entry 5762 (class 0 OID 0)
 -- Dependencies: 265
 -- Name: departments_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
 --
@@ -835,7 +835,7 @@ CREATE SEQUENCE public.designer_id_seq
 ALTER SEQUENCE public.designer_id_seq OWNER TO postgres;
 
 --
--- TOC entry 5761 (class 0 OID 0)
+-- TOC entry 5763 (class 0 OID 0)
 -- Dependencies: 226
 -- Name: designer_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
 --
@@ -863,7 +863,7 @@ CREATE TABLE public.employee_assignments (
 ALTER TABLE public.employee_assignments OWNER TO postgres;
 
 --
--- TOC entry 5762 (class 0 OID 0)
+-- TOC entry 5764 (class 0 OID 0)
 -- Dependencies: 287
 -- Name: TABLE employee_assignments; Type: COMMENT; Schema: public; Owner: postgres
 --
@@ -872,7 +872,7 @@ COMMENT ON TABLE public.employee_assignments IS 'Кадровые назначе
 
 
 --
--- TOC entry 5763 (class 0 OID 0)
+-- TOC entry 5765 (class 0 OID 0)
 -- Dependencies: 287
 -- Name: COLUMN employee_assignments.valid_from; Type: COMMENT; Schema: public; Owner: postgres
 --
@@ -881,7 +881,7 @@ COMMENT ON COLUMN public.employee_assignments.valid_from IS 'Первый ден
 
 
 --
--- TOC entry 5764 (class 0 OID 0)
+-- TOC entry 5766 (class 0 OID 0)
 -- Dependencies: 287
 -- Name: COLUMN employee_assignments.valid_to; Type: COMMENT; Schema: public; Owner: postgres
 --
@@ -906,7 +906,7 @@ CREATE SEQUENCE public.employee_assignments_id_seq
 ALTER SEQUENCE public.employee_assignments_id_seq OWNER TO postgres;
 
 --
--- TOC entry 5765 (class 0 OID 0)
+-- TOC entry 5767 (class 0 OID 0)
 -- Dependencies: 286
 -- Name: employee_assignments_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
 --
@@ -943,7 +943,7 @@ CREATE TABLE public.employee_norms (
 ALTER TABLE public.employee_norms OWNER TO postgres;
 
 --
--- TOC entry 5766 (class 0 OID 0)
+-- TOC entry 5768 (class 0 OID 0)
 -- Dependencies: 291
 -- Name: TABLE employee_norms; Type: COMMENT; Schema: public; Owner: postgres
 --
@@ -952,7 +952,7 @@ COMMENT ON TABLE public.employee_norms IS 'Индивидуальная норм
 
 
 --
--- TOC entry 5767 (class 0 OID 0)
+-- TOC entry 5769 (class 0 OID 0)
 -- Dependencies: 291
 -- Name: COLUMN employee_norms.base_hours; Type: COMMENT; Schema: public; Owner: postgres
 --
@@ -961,7 +961,7 @@ COMMENT ON COLUMN public.employee_norms.base_hours IS 'Снимок часов �
 
 
 --
--- TOC entry 5768 (class 0 OID 0)
+-- TOC entry 5770 (class 0 OID 0)
 -- Dependencies: 291
 -- Name: COLUMN employee_norms.reduced_dow; Type: COMMENT; Schema: public; Owner: postgres
 --
@@ -970,7 +970,7 @@ COMMENT ON COLUMN public.employee_norms.reduced_dow IS 'День недели с
 
 
 --
--- TOC entry 5769 (class 0 OID 0)
+-- TOC entry 5771 (class 0 OID 0)
 -- Dependencies: 291
 -- Name: COLUMN employee_norms.reduced_hours; Type: COMMENT; Schema: public; Owner: postgres
 --
@@ -979,7 +979,7 @@ COMMENT ON COLUMN public.employee_norms.reduced_hours IS 'Часы в сокра
 
 
 --
--- TOC entry 5770 (class 0 OID 0)
+-- TOC entry 5772 (class 0 OID 0)
 -- Dependencies: 291
 -- Name: COLUMN employee_norms.created_by; Type: COMMENT; Schema: public; Owner: postgres
 --
@@ -1004,7 +1004,7 @@ CREATE SEQUENCE public.employee_norms_id_seq
 ALTER SEQUENCE public.employee_norms_id_seq OWNER TO postgres;
 
 --
--- TOC entry 5771 (class 0 OID 0)
+-- TOC entry 5773 (class 0 OID 0)
 -- Dependencies: 290
 -- Name: employee_norms_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
 --
@@ -1031,7 +1031,7 @@ CREATE TABLE public.employees (
 ALTER TABLE public.employees OWNER TO postgres;
 
 --
--- TOC entry 5772 (class 0 OID 0)
+-- TOC entry 5774 (class 0 OID 0)
 -- Dependencies: 266
 -- Name: TABLE employees; Type: COMMENT; Schema: public; Owner: postgres
 --
@@ -1040,7 +1040,7 @@ COMMENT ON TABLE public.employees IS 'Работник как личность (
 
 
 --
--- TOC entry 5773 (class 0 OID 0)
+-- TOC entry 5775 (class 0 OID 0)
 -- Dependencies: 266
 -- Name: COLUMN employees.personnel_number; Type: COMMENT; Schema: public; Owner: postgres
 --
@@ -1049,7 +1049,7 @@ COMMENT ON COLUMN public.employees.personnel_number IS 'Табельный но�
 
 
 --
--- TOC entry 5774 (class 0 OID 0)
+-- TOC entry 5776 (class 0 OID 0)
 -- Dependencies: 266
 -- Name: COLUMN employees.room; Type: COMMENT; Schema: public; Owner: postgres
 --
@@ -1058,7 +1058,7 @@ COMMENT ON COLUMN public.employees.room IS 'Номер кабинета. Спр�
 
 
 --
--- TOC entry 5775 (class 0 OID 0)
+-- TOC entry 5777 (class 0 OID 0)
 -- Dependencies: 266
 -- Name: COLUMN employees.phone; Type: COMMENT; Schema: public; Owner: postgres
 --
@@ -1083,7 +1083,7 @@ CREATE SEQUENCE public.employees_id_seq
 ALTER SEQUENCE public.employees_id_seq OWNER TO postgres;
 
 --
--- TOC entry 5776 (class 0 OID 0)
+-- TOC entry 5778 (class 0 OID 0)
 -- Dependencies: 267
 -- Name: employees_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
 --
@@ -1122,7 +1122,7 @@ CREATE SEQUENCE public.enterprises_id_seq
 ALTER SEQUENCE public.enterprises_id_seq OWNER TO postgres;
 
 --
--- TOC entry 5777 (class 0 OID 0)
+-- TOC entry 5779 (class 0 OID 0)
 -- Dependencies: 228
 -- Name: enterprises_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
 --
@@ -1150,7 +1150,7 @@ CREATE TABLE public.fact_calendar_cells (
 ALTER TABLE public.fact_calendar_cells OWNER TO postgres;
 
 --
--- TOC entry 5778 (class 0 OID 0)
+-- TOC entry 5780 (class 0 OID 0)
 -- Dependencies: 268
 -- Name: TABLE fact_calendar_cells; Type: COMMENT; Schema: public; Owner: postgres
 --
@@ -1159,7 +1159,7 @@ COMMENT ON TABLE public.fact_calendar_cells IS 'Фактические рабо�
 
 
 --
--- TOC entry 5779 (class 0 OID 0)
+-- TOC entry 5781 (class 0 OID 0)
 -- Dependencies: 268
 -- Name: COLUMN fact_calendar_cells.work_date; Type: COMMENT; Schema: public; Owner: postgres
 --
@@ -1168,7 +1168,7 @@ COMMENT ON COLUMN public.fact_calendar_cells.work_date IS 'FK на production_ca
 
 
 --
--- TOC entry 5780 (class 0 OID 0)
+-- TOC entry 5782 (class 0 OID 0)
 -- Dependencies: 268
 -- Name: COLUMN fact_calendar_cells.is_auto; Type: COMMENT; Schema: public; Owner: postgres
 --
@@ -1177,7 +1177,7 @@ COMMENT ON COLUMN public.fact_calendar_cells.is_auto IS 'false = инженер 
 
 
 --
--- TOC entry 5781 (class 0 OID 0)
+-- TOC entry 5783 (class 0 OID 0)
 -- Dependencies: 268
 -- Name: COLUMN fact_calendar_cells.override_reason; Type: COMMENT; Schema: public; Owner: postgres
 --
@@ -1186,7 +1186,7 @@ COMMENT ON COLUMN public.fact_calendar_cells.override_reason IS 'Причина 
 
 
 --
--- TOC entry 5782 (class 0 OID 0)
+-- TOC entry 5784 (class 0 OID 0)
 -- Dependencies: 268
 -- Name: COLUMN fact_calendar_cells.is_retro; Type: COMMENT; Schema: public; Owner: postgres
 --
@@ -1211,7 +1211,7 @@ CREATE SEQUENCE public.fact_calendar_cells_id_seq
 ALTER SEQUENCE public.fact_calendar_cells_id_seq OWNER TO postgres;
 
 --
--- TOC entry 5783 (class 0 OID 0)
+-- TOC entry 5785 (class 0 OID 0)
 -- Dependencies: 269
 -- Name: fact_calendar_cells_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
 --
@@ -1243,7 +1243,7 @@ CREATE TABLE public.fact_change_log (
 ALTER TABLE public.fact_change_log OWNER TO postgres;
 
 --
--- TOC entry 5784 (class 0 OID 0)
+-- TOC entry 5786 (class 0 OID 0)
 -- Dependencies: 294
 -- Name: TABLE fact_change_log; Type: COMMENT; Schema: public; Owner: postgres
 --
@@ -1281,7 +1281,7 @@ CREATE TABLE public.fact_kanban_cells (
 ALTER TABLE public.fact_kanban_cells OWNER TO postgres;
 
 --
--- TOC entry 5785 (class 0 OID 0)
+-- TOC entry 5787 (class 0 OID 0)
 -- Dependencies: 270
 -- Name: TABLE fact_kanban_cells; Type: COMMENT; Schema: public; Owner: postgres
 --
@@ -1290,7 +1290,7 @@ COMMENT ON TABLE public.fact_kanban_cells IS 'Расширение факта д
 
 
 --
--- TOC entry 5786 (class 0 OID 0)
+-- TOC entry 5788 (class 0 OID 0)
 -- Dependencies: 270
 -- Name: COLUMN fact_kanban_cells.fact_cell_id; Type: COMMENT; Schema: public; Owner: postgres
 --
@@ -1329,7 +1329,7 @@ CREATE SEQUENCE public.gips_id_seq
 ALTER SEQUENCE public.gips_id_seq OWNER TO postgres;
 
 --
--- TOC entry 5787 (class 0 OID 0)
+-- TOC entry 5789 (class 0 OID 0)
 -- Dependencies: 230
 -- Name: gips_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
 --
@@ -1360,7 +1360,7 @@ CREATE TABLE public.kanban_tasks (
 ALTER TABLE public.kanban_tasks OWNER TO postgres;
 
 --
--- TOC entry 5788 (class 0 OID 0)
+-- TOC entry 5790 (class 0 OID 0)
 -- Dependencies: 271
 -- Name: TABLE kanban_tasks; Type: COMMENT; Schema: public; Owner: postgres
 --
@@ -1369,7 +1369,7 @@ COMMENT ON TABLE public.kanban_tasks IS 'Подзадачи инженера (К
 
 
 --
--- TOC entry 5789 (class 0 OID 0)
+-- TOC entry 5791 (class 0 OID 0)
 -- Dependencies: 271
 -- Name: COLUMN kanban_tasks.weight_days; Type: COMMENT; Schema: public; Owner: postgres
 --
@@ -1378,7 +1378,7 @@ COMMENT ON COLUMN public.kanban_tasks.weight_days IS 'Оценка инжене�
 
 
 --
--- TOC entry 5790 (class 0 OID 0)
+-- TOC entry 5792 (class 0 OID 0)
 -- Dependencies: 271
 -- Name: COLUMN kanban_tasks.started_at; Type: COMMENT; Schema: public; Owner: postgres
 --
@@ -1387,7 +1387,7 @@ COMMENT ON COLUMN public.kanban_tasks.started_at IS 'Автоматически:
 
 
 --
--- TOC entry 5791 (class 0 OID 0)
+-- TOC entry 5793 (class 0 OID 0)
 -- Dependencies: 271
 -- Name: COLUMN kanban_tasks.completed_at; Type: COMMENT; Schema: public; Owner: postgres
 --
@@ -1412,7 +1412,7 @@ CREATE SEQUENCE public.kanban_tasks_id_seq
 ALTER SEQUENCE public.kanban_tasks_id_seq OWNER TO postgres;
 
 --
--- TOC entry 5792 (class 0 OID 0)
+-- TOC entry 5794 (class 0 OID 0)
 -- Dependencies: 272
 -- Name: kanban_tasks_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
 --
@@ -1434,7 +1434,7 @@ CREATE TABLE public.marka_to_stage (
 ALTER TABLE public.marka_to_stage OWNER TO postgres;
 
 --
--- TOC entry 5793 (class 0 OID 0)
+-- TOC entry 5795 (class 0 OID 0)
 -- Dependencies: 273
 -- Name: TABLE marka_to_stage; Type: COMMENT; Schema: public; Owner: postgres
 --
@@ -1457,7 +1457,7 @@ CREATE TABLE public.marka_types (
 ALTER TABLE public.marka_types OWNER TO postgres;
 
 --
--- TOC entry 5794 (class 0 OID 0)
+-- TOC entry 5796 (class 0 OID 0)
 -- Dependencies: 274
 -- Name: TABLE marka_types; Type: COMMENT; Schema: public; Owner: postgres
 --
@@ -1466,7 +1466,7 @@ COMMENT ON TABLE public.marka_types IS 'Справочник типов маро
 
 
 --
--- TOC entry 5795 (class 0 OID 0)
+-- TOC entry 5797 (class 0 OID 0)
 -- Dependencies: 274
 -- Name: COLUMN marka_types.code; Type: COMMENT; Schema: public; Owner: postgres
 --
@@ -1491,7 +1491,7 @@ CREATE SEQUENCE public.marka_types_id_seq
 ALTER SEQUENCE public.marka_types_id_seq OWNER TO postgres;
 
 --
--- TOC entry 5796 (class 0 OID 0)
+-- TOC entry 5798 (class 0 OID 0)
 -- Dependencies: 275
 -- Name: marka_types_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
 --
@@ -1520,7 +1520,7 @@ CREATE TABLE public.norm_reasons (
 ALTER TABLE public.norm_reasons OWNER TO postgres;
 
 --
--- TOC entry 5797 (class 0 OID 0)
+-- TOC entry 5799 (class 0 OID 0)
 -- Dependencies: 289
 -- Name: TABLE norm_reasons; Type: COMMENT; Schema: public; Owner: postgres
 --
@@ -1529,7 +1529,7 @@ COMMENT ON TABLE public.norm_reasons IS 'Основания сокращённо
 
 
 --
--- TOC entry 5798 (class 0 OID 0)
+-- TOC entry 5800 (class 0 OID 0)
 -- Dependencies: 289
 -- Name: COLUMN norm_reasons.legal_ref; Type: COMMENT; Schema: public; Owner: postgres
 --
@@ -1538,7 +1538,7 @@ COMMENT ON COLUMN public.norm_reasons.legal_ref IS 'Ссылка на норму
 
 
 --
--- TOC entry 5799 (class 0 OID 0)
+-- TOC entry 5801 (class 0 OID 0)
 -- Dependencies: 289
 -- Name: COLUMN norm_reasons.base_hours; Type: COMMENT; Schema: public; Owner: postgres
 --
@@ -1547,7 +1547,7 @@ COMMENT ON COLUMN public.norm_reasons.base_hours IS 'Часы обычного �
 
 
 --
--- TOC entry 5800 (class 0 OID 0)
+-- TOC entry 5802 (class 0 OID 0)
 -- Dependencies: 289
 -- Name: COLUMN norm_reasons.has_reduced_day; Type: COMMENT; Schema: public; Owner: postgres
 --
@@ -1556,7 +1556,7 @@ COMMENT ON COLUMN public.norm_reasons.has_reduced_day IS 'true = основан�
 
 
 --
--- TOC entry 5801 (class 0 OID 0)
+-- TOC entry 5803 (class 0 OID 0)
 -- Dependencies: 289
 -- Name: COLUMN norm_reasons.applies_short_day; Type: COMMENT; Schema: public; Owner: postgres
 --
@@ -1581,7 +1581,7 @@ CREATE SEQUENCE public.norm_reasons_id_seq
 ALTER SEQUENCE public.norm_reasons_id_seq OWNER TO postgres;
 
 --
--- TOC entry 5802 (class 0 OID 0)
+-- TOC entry 5804 (class 0 OID 0)
 -- Dependencies: 288
 -- Name: norm_reasons_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
 --
@@ -1606,7 +1606,7 @@ CREATE TABLE public.package_statuses (
 ALTER TABLE public.package_statuses OWNER TO postgres;
 
 --
--- TOC entry 5803 (class 0 OID 0)
+-- TOC entry 5805 (class 0 OID 0)
 -- Dependencies: 299
 -- Name: TABLE package_statuses; Type: COMMENT; Schema: public; Owner: postgres
 --
@@ -1615,7 +1615,7 @@ COMMENT ON TABLE public.package_statuses IS 'Статусы пакета раб�
 
 
 --
--- TOC entry 5804 (class 0 OID 0)
+-- TOC entry 5806 (class 0 OID 0)
 -- Dependencies: 299
 -- Name: COLUMN package_statuses.is_done; Type: COMMENT; Schema: public; Owner: postgres
 --
@@ -1654,7 +1654,7 @@ CREATE SEQUENCE public.permissions_id_seq
 ALTER SEQUENCE public.permissions_id_seq OWNER TO postgres;
 
 --
--- TOC entry 5805 (class 0 OID 0)
+-- TOC entry 5807 (class 0 OID 0)
 -- Dependencies: 232
 -- Name: permissions_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
 --
@@ -1679,7 +1679,7 @@ CREATE TABLE public.plan_calendar_cells (
 ALTER TABLE public.plan_calendar_cells OWNER TO postgres;
 
 --
--- TOC entry 5806 (class 0 OID 0)
+-- TOC entry 5808 (class 0 OID 0)
 -- Dependencies: 276
 -- Name: TABLE plan_calendar_cells; Type: COMMENT; Schema: public; Owner: postgres
 --
@@ -1688,7 +1688,7 @@ COMMENT ON TABLE public.plan_calendar_cells IS 'Запланированные �
 
 
 --
--- TOC entry 5807 (class 0 OID 0)
+-- TOC entry 5809 (class 0 OID 0)
 -- Dependencies: 276
 -- Name: COLUMN plan_calendar_cells.work_date; Type: COMMENT; Schema: public; Owner: postgres
 --
@@ -1713,7 +1713,7 @@ CREATE SEQUENCE public.plan_calendar_cells_id_seq
 ALTER SEQUENCE public.plan_calendar_cells_id_seq OWNER TO postgres;
 
 --
--- TOC entry 5808 (class 0 OID 0)
+-- TOC entry 5810 (class 0 OID 0)
 -- Dependencies: 277
 -- Name: plan_calendar_cells_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
 --
@@ -1736,7 +1736,7 @@ CREATE TABLE public.positions (
 ALTER TABLE public.positions OWNER TO postgres;
 
 --
--- TOC entry 5809 (class 0 OID 0)
+-- TOC entry 5811 (class 0 OID 0)
 -- Dependencies: 278
 -- Name: TABLE positions; Type: COMMENT; Schema: public; Owner: postgres
 --
@@ -1745,7 +1745,7 @@ COMMENT ON TABLE public.positions IS 'Справочник должностей 
 
 
 --
--- TOC entry 5810 (class 0 OID 0)
+-- TOC entry 5812 (class 0 OID 0)
 -- Dependencies: 278
 -- Name: COLUMN positions.rank; Type: COMMENT; Schema: public; Owner: postgres
 --
@@ -1770,7 +1770,7 @@ CREATE SEQUENCE public.positions_id_seq
 ALTER SEQUENCE public.positions_id_seq OWNER TO postgres;
 
 --
--- TOC entry 5811 (class 0 OID 0)
+-- TOC entry 5813 (class 0 OID 0)
 -- Dependencies: 279
 -- Name: positions_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
 --
@@ -1793,7 +1793,7 @@ CREATE TABLE public.production_calendar (
 ALTER TABLE public.production_calendar OWNER TO postgres;
 
 --
--- TOC entry 5812 (class 0 OID 0)
+-- TOC entry 5814 (class 0 OID 0)
 -- Dependencies: 280
 -- Name: TABLE production_calendar; Type: COMMENT; Schema: public; Owner: postgres
 --
@@ -1802,7 +1802,7 @@ COMMENT ON TABLE public.production_calendar IS 'Производственный
 
 
 --
--- TOC entry 5813 (class 0 OID 0)
+-- TOC entry 5815 (class 0 OID 0)
 -- Dependencies: 280
 -- Name: COLUMN production_calendar.work_date; Type: COMMENT; Schema: public; Owner: postgres
 --
@@ -1811,7 +1811,7 @@ COMMENT ON COLUMN public.production_calendar.work_date IS 'Дата';
 
 
 --
--- TOC entry 5814 (class 0 OID 0)
+-- TOC entry 5816 (class 0 OID 0)
 -- Dependencies: 280
 -- Name: COLUMN production_calendar.day_type_id; Type: COMMENT; Schema: public; Owner: postgres
 --
@@ -1820,7 +1820,7 @@ COMMENT ON COLUMN public.production_calendar.day_type_id IS 'Ссылка на �
 
 
 --
--- TOC entry 5815 (class 0 OID 0)
+-- TOC entry 5817 (class 0 OID 0)
 -- Dependencies: 280
 -- Name: COLUMN production_calendar.description; Type: COMMENT; Schema: public; Owner: postgres
 --
@@ -1858,7 +1858,7 @@ CREATE TABLE public.project_composition (
 ALTER TABLE public.project_composition OWNER TO postgres;
 
 --
--- TOC entry 5816 (class 0 OID 0)
+-- TOC entry 5818 (class 0 OID 0)
 -- Dependencies: 281
 -- Name: TABLE project_composition; Type: COMMENT; Schema: public; Owner: postgres
 --
@@ -1867,7 +1867,7 @@ COMMENT ON TABLE public.project_composition IS 'Состав проекта: з�
 
 
 --
--- TOC entry 5817 (class 0 OID 0)
+-- TOC entry 5819 (class 0 OID 0)
 -- Dependencies: 281
 -- Name: COLUMN project_composition.stage_id; Type: COMMENT; Schema: public; Owner: postgres
 --
@@ -1892,7 +1892,7 @@ CREATE SEQUENCE public.project_composition_id_seq
 ALTER SEQUENCE public.project_composition_id_seq OWNER TO postgres;
 
 --
--- TOC entry 5818 (class 0 OID 0)
+-- TOC entry 5820 (class 0 OID 0)
 -- Dependencies: 282
 -- Name: project_composition_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
 --
@@ -1920,7 +1920,7 @@ CREATE TABLE public.project_mark_sets (
 ALTER TABLE public.project_mark_sets OWNER TO postgres;
 
 --
--- TOC entry 5819 (class 0 OID 0)
+-- TOC entry 5821 (class 0 OID 0)
 -- Dependencies: 283
 -- Name: TABLE project_mark_sets; Type: COMMENT; Schema: public; Owner: postgres
 --
@@ -1929,7 +1929,7 @@ COMMENT ON TABLE public.project_mark_sets IS 'Реестр физических 
 
 
 --
--- TOC entry 5820 (class 0 OID 0)
+-- TOC entry 5822 (class 0 OID 0)
 -- Dependencies: 283
 -- Name: COLUMN project_mark_sets.composition_id; Type: COMMENT; Schema: public; Owner: postgres
 --
@@ -1938,7 +1938,7 @@ COMMENT ON COLUMN public.project_mark_sets.composition_id IS 'Ссылка на 
 
 
 --
--- TOC entry 5821 (class 0 OID 0)
+-- TOC entry 5823 (class 0 OID 0)
 -- Dependencies: 283
 -- Name: COLUMN project_mark_sets.marka_full; Type: COMMENT; Schema: public; Owner: postgres
 --
@@ -1947,7 +1947,7 @@ COMMENT ON COLUMN public.project_mark_sets.marka_full IS 'Полный уник�
 
 
 --
--- TOC entry 5822 (class 0 OID 0)
+-- TOC entry 5824 (class 0 OID 0)
 -- Dependencies: 283
 -- Name: COLUMN project_mark_sets.recipient_composition_id; Type: COMMENT; Schema: public; Owner: postgres
 --
@@ -1956,7 +1956,7 @@ COMMENT ON COLUMN public.project_mark_sets.recipient_composition_id IS 'Стро
 
 
 --
--- TOC entry 5823 (class 0 OID 0)
+-- TOC entry 5825 (class 0 OID 0)
 -- Dependencies: 283
 -- Name: COLUMN project_mark_sets.released_on; Type: COMMENT; Schema: public; Owner: postgres
 --
@@ -1981,7 +1981,7 @@ CREATE SEQUENCE public.project_mark_sets_id_seq
 ALTER SEQUENCE public.project_mark_sets_id_seq OWNER TO postgres;
 
 --
--- TOC entry 5824 (class 0 OID 0)
+-- TOC entry 5826 (class 0 OID 0)
 -- Dependencies: 284
 -- Name: project_mark_sets_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
 --
@@ -2070,7 +2070,7 @@ CREATE SEQUENCE public.project_stages_id_seq
 ALTER SEQUENCE public.project_stages_id_seq OWNER TO postgres;
 
 --
--- TOC entry 5825 (class 0 OID 0)
+-- TOC entry 5827 (class 0 OID 0)
 -- Dependencies: 237
 -- Name: project_stages_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
 --
@@ -2109,7 +2109,7 @@ CREATE SEQUENCE public.project_status_id_seq
 ALTER SEQUENCE public.project_status_id_seq OWNER TO postgres;
 
 --
--- TOC entry 5826 (class 0 OID 0)
+-- TOC entry 5828 (class 0 OID 0)
 -- Dependencies: 239
 -- Name: project_status_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
 --
@@ -2152,7 +2152,7 @@ CREATE SEQUENCE public.project_status_log_id_seq
 ALTER SEQUENCE public.project_status_log_id_seq OWNER TO postgres;
 
 --
--- TOC entry 5827 (class 0 OID 0)
+-- TOC entry 5829 (class 0 OID 0)
 -- Dependencies: 241
 -- Name: project_status_log_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
 --
@@ -2239,7 +2239,7 @@ CREATE SEQUENCE public.projects_id_seq
 ALTER SEQUENCE public.projects_id_seq OWNER TO postgres;
 
 --
--- TOC entry 5828 (class 0 OID 0)
+-- TOC entry 5830 (class 0 OID 0)
 -- Dependencies: 245
 -- Name: projects_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
 --
@@ -2291,7 +2291,7 @@ CREATE SEQUENCE public.roles_id_seq
 ALTER SEQUENCE public.roles_id_seq OWNER TO postgres;
 
 --
--- TOC entry 5829 (class 0 OID 0)
+-- TOC entry 5831 (class 0 OID 0)
 -- Dependencies: 248
 -- Name: roles_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
 --
@@ -2344,7 +2344,7 @@ CREATE SEQUENCE public.test_child_id_seq
 ALTER SEQUENCE public.test_child_id_seq OWNER TO postgres;
 
 --
--- TOC entry 5830 (class 0 OID 0)
+-- TOC entry 5832 (class 0 OID 0)
 -- Dependencies: 251
 -- Name: test_child_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
 --
@@ -2369,7 +2369,7 @@ CREATE SEQUENCE public.test_id_seq
 ALTER SEQUENCE public.test_id_seq OWNER TO postgres;
 
 --
--- TOC entry 5831 (class 0 OID 0)
+-- TOC entry 5833 (class 0 OID 0)
 -- Dependencies: 252
 -- Name: test_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
 --
@@ -2407,7 +2407,7 @@ CREATE SEQUENCE public.users_id_seq
 ALTER SEQUENCE public.users_id_seq OWNER TO postgres;
 
 --
--- TOC entry 5832 (class 0 OID 0)
+-- TOC entry 5834 (class 0 OID 0)
 -- Dependencies: 254
 -- Name: users_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
 --
@@ -2440,7 +2440,7 @@ SELECT
 ALTER VIEW public.v_project_composition OWNER TO postgres;
 
 --
--- TOC entry 5833 (class 0 OID 0)
+-- TOC entry 5835 (class 0 OID 0)
 -- Dependencies: 285
 -- Name: VIEW v_project_composition; Type: COMMENT; Schema: public; Owner: postgres
 --
@@ -2493,7 +2493,7 @@ CREATE VIEW public.v_timesheet AS
 ALTER VIEW public.v_timesheet OWNER TO postgres;
 
 --
--- TOC entry 5834 (class 0 OID 0)
+-- TOC entry 5836 (class 0 OID 0)
 -- Dependencies: 292
 -- Name: VIEW v_timesheet; Type: COMMENT; Schema: public; Owner: postgres
 --
@@ -2521,7 +2521,7 @@ CREATE TABLE public.work_packages (
 ALTER TABLE public.work_packages OWNER TO postgres;
 
 --
--- TOC entry 5835 (class 0 OID 0)
+-- TOC entry 5837 (class 0 OID 0)
 -- Dependencies: 301
 -- Name: TABLE work_packages; Type: COMMENT; Schema: public; Owner: postgres
 --
@@ -2575,7 +2575,7 @@ CREATE SEQUENCE public.workshops_id_seq
 ALTER SEQUENCE public.workshops_id_seq OWNER TO postgres;
 
 --
--- TOC entry 5836 (class 0 OID 0)
+-- TOC entry 5838 (class 0 OID 0)
 -- Dependencies: 256
 -- Name: workshops_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
 --
@@ -2870,7 +2870,7 @@ ALTER TABLE ONLY public.absence_types
 
 
 --
--- TOC entry 5494 (class 2606 OID 125597)
+-- TOC entry 5496 (class 2606 OID 125597)
 -- Name: admin_change_items admin_change_items_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
@@ -2879,7 +2879,7 @@ ALTER TABLE ONLY public.admin_change_items
 
 
 --
--- TOC entry 5496 (class 2606 OID 125599)
+-- TOC entry 5498 (class 2606 OID 125599)
 -- Name: admin_change_items admin_change_items_unique_cell; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
@@ -2888,7 +2888,7 @@ ALTER TABLE ONLY public.admin_change_items
 
 
 --
--- TOC entry 5491 (class 2606 OID 125570)
+-- TOC entry 5493 (class 2606 OID 125570)
 -- Name: admin_changesets admin_changesets_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
@@ -2987,7 +2987,7 @@ ALTER TABLE ONLY public.designer
 
 
 --
--- TOC entry 5473 (class 2606 OID 84611)
+-- TOC entry 5475 (class 2606 OID 84611)
 -- Name: employee_assignments employee_assignments_no_overlap; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
@@ -2996,7 +2996,7 @@ ALTER TABLE ONLY public.employee_assignments
 
 
 --
--- TOC entry 5475 (class 2606 OID 84609)
+-- TOC entry 5477 (class 2606 OID 84609)
 -- Name: employee_assignments employee_assignments_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
@@ -3005,7 +3005,7 @@ ALTER TABLE ONLY public.employee_assignments
 
 
 --
--- TOC entry 5483 (class 2606 OID 84733)
+-- TOC entry 5485 (class 2606 OID 84733)
 -- Name: employee_norms employee_norms_no_overlap; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
@@ -3014,7 +3014,7 @@ ALTER TABLE ONLY public.employee_norms
 
 
 --
--- TOC entry 5485 (class 2606 OID 84731)
+-- TOC entry 5487 (class 2606 OID 84731)
 -- Name: employee_norms employee_norms_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
@@ -3077,7 +3077,7 @@ ALTER TABLE ONLY public.fact_calendar_cells
 
 
 --
--- TOC entry 5488 (class 2606 OID 117382)
+-- TOC entry 5490 (class 2606 OID 117382)
 -- Name: fact_change_log fact_change_log_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
@@ -3086,7 +3086,7 @@ ALTER TABLE ONLY public.fact_change_log
 
 
 --
--- TOC entry 5439 (class 2606 OID 80065)
+-- TOC entry 5441 (class 2606 OID 80065)
 -- Name: fact_kanban_cells fact_kanban_cells_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
@@ -3113,7 +3113,7 @@ ALTER TABLE ONLY public.gips
 
 
 --
--- TOC entry 5443 (class 2606 OID 80067)
+-- TOC entry 5445 (class 2606 OID 80067)
 -- Name: kanban_tasks kanban_tasks_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
@@ -3122,7 +3122,7 @@ ALTER TABLE ONLY public.kanban_tasks
 
 
 --
--- TOC entry 5445 (class 2606 OID 80069)
+-- TOC entry 5447 (class 2606 OID 80069)
 -- Name: marka_to_stage marka_to_stage_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
@@ -3131,7 +3131,7 @@ ALTER TABLE ONLY public.marka_to_stage
 
 
 --
--- TOC entry 5448 (class 2606 OID 80071)
+-- TOC entry 5450 (class 2606 OID 80071)
 -- Name: marka_types marka_types_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
@@ -3140,7 +3140,7 @@ ALTER TABLE ONLY public.marka_types
 
 
 --
--- TOC entry 5479 (class 2606 OID 84671)
+-- TOC entry 5481 (class 2606 OID 84671)
 -- Name: norm_reasons norm_reasons_code_key; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
@@ -3149,7 +3149,7 @@ ALTER TABLE ONLY public.norm_reasons
 
 
 --
--- TOC entry 5481 (class 2606 OID 84669)
+-- TOC entry 5483 (class 2606 OID 84669)
 -- Name: norm_reasons norm_reasons_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
@@ -3158,7 +3158,7 @@ ALTER TABLE ONLY public.norm_reasons
 
 
 --
--- TOC entry 5498 (class 2606 OID 133762)
+-- TOC entry 5500 (class 2606 OID 133762)
 -- Name: package_statuses package_statuses_name_key; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
@@ -3167,7 +3167,7 @@ ALTER TABLE ONLY public.package_statuses
 
 
 --
--- TOC entry 5500 (class 2606 OID 133760)
+-- TOC entry 5502 (class 2606 OID 133760)
 -- Name: package_statuses package_statuses_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
@@ -3194,7 +3194,7 @@ ALTER TABLE ONLY public.permissions
 
 
 --
--- TOC entry 5452 (class 2606 OID 80073)
+-- TOC entry 5454 (class 2606 OID 80073)
 -- Name: plan_calendar_cells plan_calendar_cells_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
@@ -3203,7 +3203,7 @@ ALTER TABLE ONLY public.plan_calendar_cells
 
 
 --
--- TOC entry 5456 (class 2606 OID 84649)
+-- TOC entry 5458 (class 2606 OID 84649)
 -- Name: positions positions_name_key; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
@@ -3212,7 +3212,7 @@ ALTER TABLE ONLY public.positions
 
 
 --
--- TOC entry 5458 (class 2606 OID 80075)
+-- TOC entry 5460 (class 2606 OID 80075)
 -- Name: positions positions_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
@@ -3221,7 +3221,7 @@ ALTER TABLE ONLY public.positions
 
 
 --
--- TOC entry 5460 (class 2606 OID 80077)
+-- TOC entry 5462 (class 2606 OID 80077)
 -- Name: production_calendar production_calendar_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
@@ -3239,7 +3239,7 @@ ALTER TABLE ONLY public.project_buildings
 
 
 --
--- TOC entry 5463 (class 2606 OID 80079)
+-- TOC entry 5465 (class 2606 OID 80079)
 -- Name: project_composition project_composition_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
@@ -3248,7 +3248,7 @@ ALTER TABLE ONLY public.project_composition
 
 
 --
--- TOC entry 5469 (class 2606 OID 80081)
+-- TOC entry 5471 (class 2606 OID 80081)
 -- Name: project_mark_sets project_mark_sets_marka_full_key; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
@@ -3257,7 +3257,7 @@ ALTER TABLE ONLY public.project_mark_sets
 
 
 --
--- TOC entry 5471 (class 2606 OID 80083)
+-- TOC entry 5473 (class 2606 OID 80083)
 -- Name: project_mark_sets project_mark_sets_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
@@ -3401,7 +3401,7 @@ ALTER TABLE ONLY public.test
 
 
 --
--- TOC entry 5465 (class 2606 OID 80087)
+-- TOC entry 5467 (class 2606 OID 80087)
 -- Name: project_composition unique_composition; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
@@ -3419,7 +3419,16 @@ ALTER TABLE ONLY public.fact_calendar_cells
 
 
 --
--- TOC entry 5454 (class 2606 OID 80091)
+-- TOC entry 5439 (class 2606 OID 160948)
+-- Name: fact_calendar_cells unique_fact_package_day; Type: CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.fact_calendar_cells
+    ADD CONSTRAINT unique_fact_package_day UNIQUE (package_id, work_date);
+
+
+--
+-- TOC entry 5456 (class 2606 OID 80091)
 -- Name: plan_calendar_cells unique_plan_cell; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
@@ -3455,7 +3464,7 @@ ALTER TABLE ONLY public.users
 
 
 --
--- TOC entry 5504 (class 2606 OID 133778)
+-- TOC entry 5506 (class 2606 OID 133778)
 -- Name: work_packages work_packages_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
@@ -3499,7 +3508,7 @@ CREATE INDEX idx_absence_periods_employee ON public.absence_periods USING btree 
 
 
 --
--- TOC entry 5492 (class 1259 OID 125581)
+-- TOC entry 5494 (class 1259 OID 125581)
 -- Name: idx_admin_changesets_employee_created; Type: INDEX; Schema: public; Owner: postgres
 --
 
@@ -3507,7 +3516,7 @@ CREATE INDEX idx_admin_changesets_employee_created ON public.admin_changesets US
 
 
 --
--- TOC entry 5476 (class 1259 OID 84628)
+-- TOC entry 5478 (class 1259 OID 84628)
 -- Name: idx_assignments_dept; Type: INDEX; Schema: public; Owner: postgres
 --
 
@@ -3515,7 +3524,7 @@ CREATE INDEX idx_assignments_dept ON public.employee_assignments USING btree (de
 
 
 --
--- TOC entry 5477 (class 1259 OID 84627)
+-- TOC entry 5479 (class 1259 OID 84627)
 -- Name: idx_assignments_employee; Type: INDEX; Schema: public; Owner: postgres
 --
 
@@ -3523,7 +3532,7 @@ CREATE INDEX idx_assignments_employee ON public.employee_assignments USING btree
 
 
 --
--- TOC entry 5461 (class 1259 OID 80097)
+-- TOC entry 5463 (class 1259 OID 80097)
 -- Name: idx_composition_dept_stage; Type: INDEX; Schema: public; Owner: postgres
 --
 
@@ -3539,7 +3548,7 @@ CREATE INDEX idx_departments_parent ON public.departments USING btree (parent_id
 
 
 --
--- TOC entry 5486 (class 1259 OID 84749)
+-- TOC entry 5488 (class 1259 OID 84749)
 -- Name: idx_employee_norms_lookup; Type: INDEX; Schema: public; Owner: postgres
 --
 
@@ -3563,7 +3572,7 @@ CREATE INDEX idx_fact_cells_package ON public.fact_calendar_cells USING btree (p
 
 
 --
--- TOC entry 5489 (class 1259 OID 117403)
+-- TOC entry 5491 (class 1259 OID 117403)
 -- Name: idx_fact_change_log_employee_date; Type: INDEX; Schema: public; Owner: postgres
 --
 
@@ -3571,7 +3580,7 @@ CREATE INDEX idx_fact_change_log_employee_date ON public.fact_change_log USING b
 
 
 --
--- TOC entry 5440 (class 1259 OID 80102)
+-- TOC entry 5442 (class 1259 OID 80102)
 -- Name: idx_fact_kanban_task; Type: INDEX; Schema: public; Owner: postgres
 --
 
@@ -3579,7 +3588,7 @@ CREATE INDEX idx_fact_kanban_task ON public.fact_kanban_cells USING btree (kanba
 
 
 --
--- TOC entry 5441 (class 1259 OID 80103)
+-- TOC entry 5443 (class 1259 OID 80103)
 -- Name: idx_kanban_mark_set; Type: INDEX; Schema: public; Owner: postgres
 --
 
@@ -3587,7 +3596,7 @@ CREATE INDEX idx_kanban_mark_set ON public.kanban_tasks USING btree (mark_set_id
 
 
 --
--- TOC entry 5446 (class 1259 OID 80104)
+-- TOC entry 5448 (class 1259 OID 80104)
 -- Name: idx_marka_types_code; Type: INDEX; Schema: public; Owner: postgres
 --
 
@@ -3595,7 +3604,7 @@ CREATE INDEX idx_marka_types_code ON public.marka_types USING btree (code);
 
 
 --
--- TOC entry 5449 (class 1259 OID 80106)
+-- TOC entry 5451 (class 1259 OID 80106)
 -- Name: idx_plan_cells_employee_date; Type: INDEX; Schema: public; Owner: postgres
 --
 
@@ -3603,7 +3612,7 @@ CREATE INDEX idx_plan_cells_employee_date ON public.plan_calendar_cells USING bt
 
 
 --
--- TOC entry 5450 (class 1259 OID 133802)
+-- TOC entry 5452 (class 1259 OID 133802)
 -- Name: idx_plan_cells_package; Type: INDEX; Schema: public; Owner: postgres
 --
 
@@ -3611,7 +3620,7 @@ CREATE INDEX idx_plan_cells_package ON public.plan_calendar_cells USING btree (p
 
 
 --
--- TOC entry 5466 (class 1259 OID 80108)
+-- TOC entry 5468 (class 1259 OID 80108)
 -- Name: idx_sets_composition; Type: INDEX; Schema: public; Owner: postgres
 --
 
@@ -3619,7 +3628,7 @@ CREATE INDEX idx_sets_composition ON public.project_mark_sets USING btree (compo
 
 
 --
--- TOC entry 5467 (class 1259 OID 109188)
+-- TOC entry 5469 (class 1259 OID 109188)
 -- Name: idx_sets_recipient; Type: INDEX; Schema: public; Owner: postgres
 --
 
@@ -3635,7 +3644,7 @@ CREATE INDEX idx_status_log_project ON public.project_status_log USING btree (pr
 
 
 --
--- TOC entry 5501 (class 1259 OID 133795)
+-- TOC entry 5503 (class 1259 OID 133795)
 -- Name: idx_work_packages_executor; Type: INDEX; Schema: public; Owner: postgres
 --
 
@@ -3643,7 +3652,7 @@ CREATE INDEX idx_work_packages_executor ON public.work_packages USING btree (exe
 
 
 --
--- TOC entry 5502 (class 1259 OID 158324)
+-- TOC entry 5504 (class 1259 OID 158324)
 -- Name: uq_work_packages_set_name; Type: INDEX; Schema: public; Owner: postgres
 --
 
@@ -3651,7 +3660,7 @@ CREATE UNIQUE INDEX uq_work_packages_set_name ON public.work_packages USING btre
 
 
 --
--- TOC entry 5723 (class 2618 OID 78804)
+-- TOC entry 5725 (class 2618 OID 78804)
 -- Name: project_registry_view _RETURN; Type: RULE; Schema: public; Owner: postgres
 --
 
@@ -3700,7 +3709,7 @@ CREATE OR REPLACE VIEW public.project_registry_view AS
 
 
 --
--- TOC entry 5725 (class 2618 OID 80014)
+-- TOC entry 5727 (class 2618 OID 80014)
 -- Name: v_project_composition _RETURN; Type: RULE; Schema: public; Owner: postgres
 --
 
@@ -3729,7 +3738,7 @@ CREATE OR REPLACE VIEW public.v_project_composition AS
 
 
 --
--- TOC entry 5571 (class 2620 OID 117405)
+-- TOC entry 5573 (class 2620 OID 117405)
 -- Name: absence_periods trg_absence_displaces_fact; Type: TRIGGER; Schema: public; Owner: postgres
 --
 
@@ -3737,7 +3746,7 @@ CREATE TRIGGER trg_absence_displaces_fact AFTER INSERT OR UPDATE OF employee_id,
 
 
 --
--- TOC entry 5575 (class 2620 OID 80113)
+-- TOC entry 5577 (class 2620 OID 80113)
 -- Name: project_composition trg_composition_validity; Type: TRIGGER; Schema: public; Owner: postgres
 --
 
@@ -3745,7 +3754,7 @@ CREATE TRIGGER trg_composition_validity BEFORE INSERT OR UPDATE ON public.projec
 
 
 --
--- TOC entry 5572 (class 2620 OID 143646)
+-- TOC entry 5574 (class 2620 OID 143646)
 -- Name: department_markas trg_department_markas_prevent_used_delete; Type: TRIGGER; Schema: public; Owner: postgres
 --
 
@@ -3753,7 +3762,7 @@ CREATE TRIGGER trg_department_markas_prevent_used_delete BEFORE DELETE ON public
 
 
 --
--- TOC entry 5573 (class 2620 OID 117407)
+-- TOC entry 5575 (class 2620 OID 117407)
 -- Name: fact_calendar_cells trg_fact_check_absence; Type: TRIGGER; Schema: public; Owner: postgres
 --
 
@@ -3761,7 +3770,7 @@ CREATE TRIGGER trg_fact_check_absence BEFORE INSERT OR UPDATE ON public.fact_cal
 
 
 --
--- TOC entry 5574 (class 2620 OID 143648)
+-- TOC entry 5576 (class 2620 OID 143648)
 -- Name: marka_to_stage trg_marka_to_stage_prevent_used_change; Type: TRIGGER; Schema: public; Owner: postgres
 --
 
@@ -3769,7 +3778,7 @@ CREATE TRIGGER trg_marka_to_stage_prevent_used_change BEFORE DELETE OR UPDATE ON
 
 
 --
--- TOC entry 5570 (class 2620 OID 78977)
+-- TOC entry 5572 (class 2620 OID 78977)
 -- Name: projects update_projects_timestamp; Type: TRIGGER; Schema: public; Owner: postgres
 --
 
@@ -3777,7 +3786,7 @@ CREATE TRIGGER update_projects_timestamp BEFORE UPDATE ON public.projects FOR EA
 
 
 --
--- TOC entry 5527 (class 2606 OID 80115)
+-- TOC entry 5529 (class 2606 OID 80115)
 -- Name: absence_periods absence_periods_absence_type_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: postgres
 --
 
@@ -3786,7 +3795,7 @@ ALTER TABLE ONLY public.absence_periods
 
 
 --
--- TOC entry 5528 (class 2606 OID 80120)
+-- TOC entry 5530 (class 2606 OID 80120)
 -- Name: absence_periods absence_periods_created_by_fkey; Type: FK CONSTRAINT; Schema: public; Owner: postgres
 --
 
@@ -3795,7 +3804,7 @@ ALTER TABLE ONLY public.absence_periods
 
 
 --
--- TOC entry 5529 (class 2606 OID 80125)
+-- TOC entry 5531 (class 2606 OID 80125)
 -- Name: absence_periods absence_periods_employee_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: postgres
 --
 
@@ -3804,7 +3813,7 @@ ALTER TABLE ONLY public.absence_periods
 
 
 --
--- TOC entry 5564 (class 2606 OID 125600)
+-- TOC entry 5566 (class 2606 OID 125600)
 -- Name: admin_change_items admin_change_items_changeset_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: postgres
 --
 
@@ -3813,7 +3822,7 @@ ALTER TABLE ONLY public.admin_change_items
 
 
 --
--- TOC entry 5565 (class 2606 OID 133820)
+-- TOC entry 5567 (class 2606 OID 133820)
 -- Name: admin_change_items admin_change_items_new_package_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: postgres
 --
 
@@ -3822,7 +3831,7 @@ ALTER TABLE ONLY public.admin_change_items
 
 
 --
--- TOC entry 5566 (class 2606 OID 133815)
+-- TOC entry 5568 (class 2606 OID 133815)
 -- Name: admin_change_items admin_change_items_old_package_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: postgres
 --
 
@@ -3831,7 +3840,7 @@ ALTER TABLE ONLY public.admin_change_items
 
 
 --
--- TOC entry 5562 (class 2606 OID 125576)
+-- TOC entry 5564 (class 2606 OID 125576)
 -- Name: admin_changesets admin_changesets_changed_by_fkey; Type: FK CONSTRAINT; Schema: public; Owner: postgres
 --
 
@@ -3840,7 +3849,7 @@ ALTER TABLE ONLY public.admin_changesets
 
 
 --
--- TOC entry 5563 (class 2606 OID 125571)
+-- TOC entry 5565 (class 2606 OID 125571)
 -- Name: admin_changesets admin_changesets_employee_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: postgres
 --
 
@@ -3849,7 +3858,7 @@ ALTER TABLE ONLY public.admin_changesets
 
 
 --
--- TOC entry 5507 (class 2606 OID 78978)
+-- TOC entry 5509 (class 2606 OID 78978)
 -- Name: buildings buildings_enterprise_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: postgres
 --
 
@@ -3858,7 +3867,7 @@ ALTER TABLE ONLY public.buildings
 
 
 --
--- TOC entry 5530 (class 2606 OID 80130)
+-- TOC entry 5532 (class 2606 OID 80130)
 -- Name: department_markas department_markas_department_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: postgres
 --
 
@@ -3867,7 +3876,7 @@ ALTER TABLE ONLY public.department_markas
 
 
 --
--- TOC entry 5531 (class 2606 OID 80135)
+-- TOC entry 5533 (class 2606 OID 80135)
 -- Name: department_markas department_markas_marka_type_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: postgres
 --
 
@@ -3876,7 +3885,7 @@ ALTER TABLE ONLY public.department_markas
 
 
 --
--- TOC entry 5532 (class 2606 OID 80140)
+-- TOC entry 5534 (class 2606 OID 80140)
 -- Name: departments departments_parent_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: postgres
 --
 
@@ -3885,7 +3894,7 @@ ALTER TABLE ONLY public.departments
 
 
 --
--- TOC entry 5552 (class 2606 OID 84617)
+-- TOC entry 5554 (class 2606 OID 84617)
 -- Name: employee_assignments employee_assignments_department_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: postgres
 --
 
@@ -3894,7 +3903,7 @@ ALTER TABLE ONLY public.employee_assignments
 
 
 --
--- TOC entry 5553 (class 2606 OID 84612)
+-- TOC entry 5555 (class 2606 OID 84612)
 -- Name: employee_assignments employee_assignments_employee_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: postgres
 --
 
@@ -3903,7 +3912,7 @@ ALTER TABLE ONLY public.employee_assignments
 
 
 --
--- TOC entry 5554 (class 2606 OID 84622)
+-- TOC entry 5556 (class 2606 OID 84622)
 -- Name: employee_assignments employee_assignments_position_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: postgres
 --
 
@@ -3912,7 +3921,7 @@ ALTER TABLE ONLY public.employee_assignments
 
 
 --
--- TOC entry 5555 (class 2606 OID 84744)
+-- TOC entry 5557 (class 2606 OID 84744)
 -- Name: employee_norms employee_norms_created_by_fkey; Type: FK CONSTRAINT; Schema: public; Owner: postgres
 --
 
@@ -3921,7 +3930,7 @@ ALTER TABLE ONLY public.employee_norms
 
 
 --
--- TOC entry 5556 (class 2606 OID 84734)
+-- TOC entry 5558 (class 2606 OID 84734)
 -- Name: employee_norms employee_norms_employee_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: postgres
 --
 
@@ -3930,7 +3939,7 @@ ALTER TABLE ONLY public.employee_norms
 
 
 --
--- TOC entry 5557 (class 2606 OID 84739)
+-- TOC entry 5559 (class 2606 OID 84739)
 -- Name: employee_norms employee_norms_reason_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: postgres
 --
 
@@ -3939,7 +3948,7 @@ ALTER TABLE ONLY public.employee_norms
 
 
 --
--- TOC entry 5533 (class 2606 OID 84761)
+-- TOC entry 5535 (class 2606 OID 84761)
 -- Name: employees employees_user_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: postgres
 --
 
@@ -3948,7 +3957,7 @@ ALTER TABLE ONLY public.employees
 
 
 --
--- TOC entry 5534 (class 2606 OID 80165)
+-- TOC entry 5536 (class 2606 OID 80165)
 -- Name: fact_calendar_cells fact_calendar_cells_employee_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: postgres
 --
 
@@ -3957,7 +3966,7 @@ ALTER TABLE ONLY public.fact_calendar_cells
 
 
 --
--- TOC entry 5535 (class 2606 OID 133804)
+-- TOC entry 5537 (class 2606 OID 133804)
 -- Name: fact_calendar_cells fact_calendar_cells_package_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: postgres
 --
 
@@ -3966,7 +3975,7 @@ ALTER TABLE ONLY public.fact_calendar_cells
 
 
 --
--- TOC entry 5536 (class 2606 OID 80175)
+-- TOC entry 5538 (class 2606 OID 80175)
 -- Name: fact_calendar_cells fact_calendar_cells_work_date_fkey; Type: FK CONSTRAINT; Schema: public; Owner: postgres
 --
 
@@ -3975,7 +3984,7 @@ ALTER TABLE ONLY public.fact_calendar_cells
 
 
 --
--- TOC entry 5558 (class 2606 OID 117393)
+-- TOC entry 5560 (class 2606 OID 117393)
 -- Name: fact_change_log fact_change_log_absence_period_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: postgres
 --
 
@@ -3984,7 +3993,7 @@ ALTER TABLE ONLY public.fact_change_log
 
 
 --
--- TOC entry 5559 (class 2606 OID 117398)
+-- TOC entry 5561 (class 2606 OID 117398)
 -- Name: fact_change_log fact_change_log_changed_by_fkey; Type: FK CONSTRAINT; Schema: public; Owner: postgres
 --
 
@@ -3993,7 +4002,7 @@ ALTER TABLE ONLY public.fact_change_log
 
 
 --
--- TOC entry 5560 (class 2606 OID 117383)
+-- TOC entry 5562 (class 2606 OID 117383)
 -- Name: fact_change_log fact_change_log_employee_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: postgres
 --
 
@@ -4002,7 +4011,7 @@ ALTER TABLE ONLY public.fact_change_log
 
 
 --
--- TOC entry 5561 (class 2606 OID 133810)
+-- TOC entry 5563 (class 2606 OID 133810)
 -- Name: fact_change_log fact_change_log_package_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: postgres
 --
 
@@ -4011,7 +4020,7 @@ ALTER TABLE ONLY public.fact_change_log
 
 
 --
--- TOC entry 5537 (class 2606 OID 80180)
+-- TOC entry 5539 (class 2606 OID 80180)
 -- Name: fact_kanban_cells fact_kanban_cells_fact_cell_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: postgres
 --
 
@@ -4020,7 +4029,7 @@ ALTER TABLE ONLY public.fact_kanban_cells
 
 
 --
--- TOC entry 5538 (class 2606 OID 80185)
+-- TOC entry 5540 (class 2606 OID 80185)
 -- Name: fact_kanban_cells fact_kanban_cells_kanban_task_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: postgres
 --
 
@@ -4029,7 +4038,7 @@ ALTER TABLE ONLY public.fact_kanban_cells
 
 
 --
--- TOC entry 5505 (class 2606 OID 78983)
+-- TOC entry 5507 (class 2606 OID 78983)
 -- Name: building_workshops fk_bw_building; Type: FK CONSTRAINT; Schema: public; Owner: postgres
 --
 
@@ -4038,7 +4047,7 @@ ALTER TABLE ONLY public.building_workshops
 
 
 --
--- TOC entry 5506 (class 2606 OID 78988)
+-- TOC entry 5508 (class 2606 OID 78988)
 -- Name: building_workshops fk_bw_workshop; Type: FK CONSTRAINT; Schema: public; Owner: postgres
 --
 
@@ -4047,7 +4056,7 @@ ALTER TABLE ONLY public.building_workshops
 
 
 --
--- TOC entry 5508 (class 2606 OID 78993)
+-- TOC entry 5510 (class 2606 OID 78993)
 -- Name: project_buildings fk_project_buildings_building; Type: FK CONSTRAINT; Schema: public; Owner: postgres
 --
 
@@ -4056,7 +4065,7 @@ ALTER TABLE ONLY public.project_buildings
 
 
 --
--- TOC entry 5509 (class 2606 OID 78998)
+-- TOC entry 5511 (class 2606 OID 78998)
 -- Name: project_buildings fk_project_buildings_project; Type: FK CONSTRAINT; Schema: public; Owner: postgres
 --
 
@@ -4065,7 +4074,7 @@ ALTER TABLE ONLY public.project_buildings
 
 
 --
--- TOC entry 5521 (class 2606 OID 79003)
+-- TOC entry 5523 (class 2606 OID 79003)
 -- Name: role_permissions fk_rp_permission; Type: FK CONSTRAINT; Schema: public; Owner: postgres
 --
 
@@ -4074,7 +4083,7 @@ ALTER TABLE ONLY public.role_permissions
 
 
 --
--- TOC entry 5522 (class 2606 OID 79008)
+-- TOC entry 5524 (class 2606 OID 79008)
 -- Name: role_permissions fk_rp_role; Type: FK CONSTRAINT; Schema: public; Owner: postgres
 --
 
@@ -4083,7 +4092,7 @@ ALTER TABLE ONLY public.role_permissions
 
 
 --
--- TOC entry 5524 (class 2606 OID 79013)
+-- TOC entry 5526 (class 2606 OID 79013)
 -- Name: user_roles fk_ur_role; Type: FK CONSTRAINT; Schema: public; Owner: postgres
 --
 
@@ -4092,7 +4101,7 @@ ALTER TABLE ONLY public.user_roles
 
 
 --
--- TOC entry 5525 (class 2606 OID 79018)
+-- TOC entry 5527 (class 2606 OID 79018)
 -- Name: user_roles fk_ur_user; Type: FK CONSTRAINT; Schema: public; Owner: postgres
 --
 
@@ -4101,7 +4110,7 @@ ALTER TABLE ONLY public.user_roles
 
 
 --
--- TOC entry 5539 (class 2606 OID 80190)
+-- TOC entry 5541 (class 2606 OID 80190)
 -- Name: kanban_tasks kanban_tasks_mark_set_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: postgres
 --
 
@@ -4110,7 +4119,7 @@ ALTER TABLE ONLY public.kanban_tasks
 
 
 --
--- TOC entry 5540 (class 2606 OID 80195)
+-- TOC entry 5542 (class 2606 OID 80195)
 -- Name: marka_to_stage marka_to_stage_marka_type_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: postgres
 --
 
@@ -4119,7 +4128,7 @@ ALTER TABLE ONLY public.marka_to_stage
 
 
 --
--- TOC entry 5541 (class 2606 OID 80200)
+-- TOC entry 5543 (class 2606 OID 80200)
 -- Name: marka_to_stage marka_to_stage_stage_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: postgres
 --
 
@@ -4128,7 +4137,7 @@ ALTER TABLE ONLY public.marka_to_stage
 
 
 --
--- TOC entry 5542 (class 2606 OID 80205)
+-- TOC entry 5544 (class 2606 OID 80205)
 -- Name: plan_calendar_cells plan_calendar_cells_employee_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: postgres
 --
 
@@ -4137,7 +4146,7 @@ ALTER TABLE ONLY public.plan_calendar_cells
 
 
 --
--- TOC entry 5543 (class 2606 OID 133797)
+-- TOC entry 5545 (class 2606 OID 133797)
 -- Name: plan_calendar_cells plan_calendar_cells_package_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: postgres
 --
 
@@ -4146,7 +4155,7 @@ ALTER TABLE ONLY public.plan_calendar_cells
 
 
 --
--- TOC entry 5544 (class 2606 OID 80210)
+-- TOC entry 5546 (class 2606 OID 80210)
 -- Name: plan_calendar_cells plan_calendar_cells_work_date_fkey; Type: FK CONSTRAINT; Schema: public; Owner: postgres
 --
 
@@ -4155,7 +4164,7 @@ ALTER TABLE ONLY public.plan_calendar_cells
 
 
 --
--- TOC entry 5545 (class 2606 OID 80220)
+-- TOC entry 5547 (class 2606 OID 80220)
 -- Name: production_calendar production_calendar_day_type_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: postgres
 --
 
@@ -4164,7 +4173,7 @@ ALTER TABLE ONLY public.production_calendar
 
 
 --
--- TOC entry 5546 (class 2606 OID 80225)
+-- TOC entry 5548 (class 2606 OID 80225)
 -- Name: project_composition project_composition_department_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: postgres
 --
 
@@ -4173,7 +4182,7 @@ ALTER TABLE ONLY public.project_composition
 
 
 --
--- TOC entry 5547 (class 2606 OID 80230)
+-- TOC entry 5549 (class 2606 OID 80230)
 -- Name: project_composition project_composition_marka_type_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: postgres
 --
 
@@ -4182,7 +4191,7 @@ ALTER TABLE ONLY public.project_composition
 
 
 --
--- TOC entry 5548 (class 2606 OID 80235)
+-- TOC entry 5550 (class 2606 OID 80235)
 -- Name: project_composition project_composition_project_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: postgres
 --
 
@@ -4191,7 +4200,7 @@ ALTER TABLE ONLY public.project_composition
 
 
 --
--- TOC entry 5549 (class 2606 OID 80240)
+-- TOC entry 5551 (class 2606 OID 80240)
 -- Name: project_composition project_composition_stage_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: postgres
 --
 
@@ -4200,7 +4209,7 @@ ALTER TABLE ONLY public.project_composition
 
 
 --
--- TOC entry 5550 (class 2606 OID 109172)
+-- TOC entry 5552 (class 2606 OID 109172)
 -- Name: project_mark_sets project_mark_sets_composition_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: postgres
 --
 
@@ -4209,7 +4218,7 @@ ALTER TABLE ONLY public.project_mark_sets
 
 
 --
--- TOC entry 5551 (class 2606 OID 109182)
+-- TOC entry 5553 (class 2606 OID 109182)
 -- Name: project_mark_sets project_mark_sets_recipient_composition_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: postgres
 --
 
@@ -4218,7 +4227,7 @@ ALTER TABLE ONLY public.project_mark_sets
 
 
 --
--- TOC entry 5510 (class 2606 OID 79023)
+-- TOC entry 5512 (class 2606 OID 79023)
 -- Name: project_register project_register_gip_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: postgres
 --
 
@@ -4227,7 +4236,7 @@ ALTER TABLE ONLY public.project_register
 
 
 --
--- TOC entry 5511 (class 2606 OID 79028)
+-- TOC entry 5513 (class 2606 OID 79028)
 -- Name: project_register project_register_project_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: postgres
 --
 
@@ -4236,7 +4245,7 @@ ALTER TABLE ONLY public.project_register
 
 
 --
--- TOC entry 5512 (class 2606 OID 79033)
+-- TOC entry 5514 (class 2606 OID 79033)
 -- Name: project_status_log project_status_log_changed_by_fkey; Type: FK CONSTRAINT; Schema: public; Owner: postgres
 --
 
@@ -4245,7 +4254,7 @@ ALTER TABLE ONLY public.project_status_log
 
 
 --
--- TOC entry 5513 (class 2606 OID 79038)
+-- TOC entry 5515 (class 2606 OID 79038)
 -- Name: project_status_log project_status_log_new_status_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: postgres
 --
 
@@ -4254,7 +4263,7 @@ ALTER TABLE ONLY public.project_status_log
 
 
 --
--- TOC entry 5514 (class 2606 OID 79043)
+-- TOC entry 5516 (class 2606 OID 79043)
 -- Name: project_status_log project_status_log_old_status_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: postgres
 --
 
@@ -4263,7 +4272,7 @@ ALTER TABLE ONLY public.project_status_log
 
 
 --
--- TOC entry 5515 (class 2606 OID 79048)
+-- TOC entry 5517 (class 2606 OID 79048)
 -- Name: project_status_log project_status_log_project_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: postgres
 --
 
@@ -4272,7 +4281,7 @@ ALTER TABLE ONLY public.project_status_log
 
 
 --
--- TOC entry 5516 (class 2606 OID 79053)
+-- TOC entry 5518 (class 2606 OID 79053)
 -- Name: projects projects_designer_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: postgres
 --
 
@@ -4281,7 +4290,7 @@ ALTER TABLE ONLY public.projects
 
 
 --
--- TOC entry 5517 (class 2606 OID 79058)
+-- TOC entry 5519 (class 2606 OID 79058)
 -- Name: projects projects_enterprise_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: postgres
 --
 
@@ -4290,7 +4299,7 @@ ALTER TABLE ONLY public.projects
 
 
 --
--- TOC entry 5518 (class 2606 OID 79063)
+-- TOC entry 5520 (class 2606 OID 79063)
 -- Name: projects projects_stage_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: postgres
 --
 
@@ -4299,7 +4308,7 @@ ALTER TABLE ONLY public.projects
 
 
 --
--- TOC entry 5519 (class 2606 OID 79068)
+-- TOC entry 5521 (class 2606 OID 79068)
 -- Name: projects projects_status_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: postgres
 --
 
@@ -4308,7 +4317,7 @@ ALTER TABLE ONLY public.projects
 
 
 --
--- TOC entry 5520 (class 2606 OID 79073)
+-- TOC entry 5522 (class 2606 OID 79073)
 -- Name: projects projects_workshop_enterprise_fkey; Type: FK CONSTRAINT; Schema: public; Owner: postgres
 --
 
@@ -4317,7 +4326,7 @@ ALTER TABLE ONLY public.projects
 
 
 --
--- TOC entry 5523 (class 2606 OID 79078)
+-- TOC entry 5525 (class 2606 OID 79078)
 -- Name: test_child test_child_test_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: postgres
 --
 
@@ -4326,7 +4335,7 @@ ALTER TABLE ONLY public.test_child
 
 
 --
--- TOC entry 5567 (class 2606 OID 133784)
+-- TOC entry 5569 (class 2606 OID 133784)
 -- Name: work_packages work_packages_executor_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: postgres
 --
 
@@ -4335,7 +4344,7 @@ ALTER TABLE ONLY public.work_packages
 
 
 --
--- TOC entry 5568 (class 2606 OID 133779)
+-- TOC entry 5570 (class 2606 OID 133779)
 -- Name: work_packages work_packages_mark_set_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: postgres
 --
 
@@ -4344,7 +4353,7 @@ ALTER TABLE ONLY public.work_packages
 
 
 --
--- TOC entry 5569 (class 2606 OID 133789)
+-- TOC entry 5571 (class 2606 OID 133789)
 -- Name: work_packages work_packages_status_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: postgres
 --
 
@@ -4353,7 +4362,7 @@ ALTER TABLE ONLY public.work_packages
 
 
 --
--- TOC entry 5526 (class 2606 OID 79083)
+-- TOC entry 5528 (class 2606 OID 79083)
 -- Name: workshops workshops_enterprise_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: postgres
 --
 
@@ -4362,7 +4371,7 @@ ALTER TABLE ONLY public.workshops
 
 
 --
--- TOC entry 5733 (class 0 OID 0)
+-- TOC entry 5735 (class 0 OID 0)
 -- Dependencies: 6
 -- Name: SCHEMA public; Type: ACL; Schema: -; Owner: postgres
 --
@@ -4370,11 +4379,11 @@ ALTER TABLE ONLY public.workshops
 REVOKE USAGE ON SCHEMA public FROM PUBLIC;
 
 
--- Completed on 2026-12-16 14:38:50
+-- Completed on 2026-12-23 11:02:39
 
 --
 -- PostgreSQL database dump complete
 --
 
-\unrestrict xlUwpWQVb2daEMCWNEuOyyTbdcOMil4DzqRY7pAt2baycf0qxa0wNGwUMRoRGo9
+\unrestrict 6XW92ulqof4UMUtF9dPIanvluflUVwLdSdIFrBoAhSfUjCrtSUG2GxpzilVbgBj
 
