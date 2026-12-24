@@ -279,11 +279,12 @@ async def write_mark(
         )
 
     except FactPackageTakenError as exc:
+        owner = f" — {exc.employee_name.rstrip('.')}" if exc.employee_name else ""
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,
             detail=(
-                f"{exc.work_date.strftime(DATE_FORMAT)}: установка факта невозможна. "
-                "По данному пакету уже зарегистрирован факт другого исполнителя."
+                f"{exc.work_date.strftime(DATE_FORMAT)}: по данному пакету "
+                f"уже зарегистрирован факт другого исполнителя{owner}."
             ),
         ) from exc
 

@@ -60,6 +60,7 @@ from app.models.composition import (
     ProjectMarkSet,
     WorkPackage,
 )
+from app.models.employee import Employee
 from app.models.planning import FactCalendarCell, PlanCalendarCell
 
 logger = logging.getLogger(__name__)
@@ -153,9 +154,18 @@ class DayRejectedError(FactError):
 class FactPackageTakenError(FactError):
     """На выбранную дату факт по пакету уже поставил другой инженер."""
 
-    def __init__(self, work_date: date) -> None:
+    def __init__(self, work_date: date, employee_name: str = "") -> None:
         super().__init__(work_date.isoformat())
         self.work_date = work_date
+        self.employee_name = employee_name
+
+
+def _short_name(full_name: str | None) -> str:
+    """Фамилия и до двух инициалов, как в User.short_name."""
+    parts = (full_name or "").split()
+    if not parts:
+        return ""
+    return " ".join([parts[0], *(f"{part[0]}." for part in parts[1:3])])
 
 
 class ConcurrentChangeError(FactError):
@@ -551,7 +561,7 @@ async def _day_result(
     work_date: date,
     today: date,
     action: MarkAction,
-    has_other_plan: bool = False,
+    other_plan_employees: list[str] | None = None,
 ) -> MarkResult:
     """Свежее состояние дня после отметки — ответ без повторного GET месяца.
 
@@ -571,7 +581,8 @@ async def _day_result(
 
     return MarkResult(
         action=action,
-        has_other_plan=has_other_plan,
+        has_other_plan=bool(other_plan_employees),
+        other_plan_employees=other_plan_employees or [],
         day=_collect_days(ctx, employee_id, today, window_from)[0],
         cells=_collect_cells(ctx, employee_id),
         row=row,
@@ -722,15 +733,19 @@ async def set_mark(
         # Чужой план не запрещает запись. После успешного INSERT или UPDATE
         # проверяем только выбранный пакет и день, включая ретроввод.
         other_plan = (
-            select(PlanCalendarCell.id)
+            select(Employee.full_name)
+            .join(PlanCalendarCell, PlanCalendarCell.employee_id == Employee.id)
             .where(
                 PlanCalendarCell.package_id == package_id,
                 PlanCalendarCell.work_date == work_date,
                 PlanCalendarCell.employee_id != employee_id,
             )
-            .exists()
+            .order_by(Employee.full_name, Employee.id)
         )
-        has_other_plan = bool(await db.scalar(select(other_plan)))
+        other_plan_employees = [
+            _short_name(name) or "ФИО не указано"
+            for name in await db.scalars(other_plan)
+        ]
         await db.commit()
 
     except DBAPIError as exc:
@@ -745,7 +760,18 @@ async def set_mark(
             code == SQLSTATE_UNIQUE
             and _constraint_name(exc) == "unique_fact_package_day"
         ):
-            raise FactPackageTakenError(work_date) from exc
+            # После отката читаем владельца факта. Если отметку уже
+            # сняли, оставляем сообщение без имени.
+            owner = await db.scalar(
+                select(Employee.full_name)
+                .join(FactCalendarCell, FactCalendarCell.employee_id == Employee.id)
+                .where(
+                    FactCalendarCell.package_id == package_id,
+                    FactCalendarCell.work_date == work_date,
+                    FactCalendarCell.employee_id != employee_id,
+                )
+            )
+            raise FactPackageTakenError(work_date, _short_name(owner)) from exc
         fresh = await _fresh_verdict(
             db, employee_id=employee_id, work_date=work_date, today=today
         )
@@ -761,7 +787,7 @@ async def set_mark(
         work_date=work_date,
         today=today,
         action=action,
-        has_other_plan=has_other_plan,
+        other_plan_employees=other_plan_employees,
     )
 
 

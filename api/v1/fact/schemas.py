@@ -189,6 +189,7 @@ class MarkResult(BaseModel):
 
     # Предупреждение только после записи. Повторный клик ничего не меняет.
     has_other_plan: bool = False
+    other_plan_employees: list[str] = Field(default_factory=list)
 
     day: FactDayOut
 

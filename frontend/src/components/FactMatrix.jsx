@@ -284,9 +284,13 @@ export default function FactMatrix() {
       // Предупреждаем только после записи. Берём дату из ответа, в том числе за вчера.
       if (result.has_other_plan) {
         const date = result.day.work_date.split('-').reverse().join('.');
+        const names = result.other_plan_employees ?? [];
+        const who = names.length > 1 ? 'другим исполнителям' : 'другому исполнителю';
+        const owners = names.length ? ` — ${names.join(', ')}` : '';
+        const suffix = owners.endsWith('.') ? owners : `${owners}.`;
         setNotice({
           type: 'warning',
-          message: `${date}: факт установлен. На эту дату работа по данному пакету запланирована другому исполнителю.`,
+          message: `${date}: факт установлен. Работа на эту дату запланирована ${who}${suffix}`,
         });
       }
     } catch (error) {
