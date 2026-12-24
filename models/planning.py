@@ -325,6 +325,11 @@ class FactCalendarCell(Base):
 
     unique_fact_cell (employee_id, work_date): за день можно отчитаться
     ровно один раз, по одному пакету.
+
+    unique_fact_package_day (package_id, work_date): на один пакет и
+    один день может быть зарегистрировано не более одного факта —
+    независимо от того, какой инженер его поставил. Защищает от дубляжа
+    исполнителя пакета в конкретную дату.
     """
 
     __tablename__ = "fact_calendar_cells"
@@ -374,6 +379,9 @@ class FactCalendarCell(Base):
     __table_args__ = (
         UniqueConstraint(
             "employee_id", "work_date", name="unique_fact_cell"
+        ),
+        UniqueConstraint(
+            "package_id", "work_date", name="unique_fact_package_day"
         ),
         Index("idx_fact_cells_employee_date", "employee_id", "work_date"),
         # Отметки пакета: готовность, остаток, удаление шифра.

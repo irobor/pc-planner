@@ -177,7 +177,7 @@ export default function AdminGrid({ onSaved }) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   // Сообщение об успехе («Правка №N сохранена»).
-  const [notice, setNotice] = useState('');
+  const [notice, setNotice] = useState(null);
 
   // Несохранённые правки: «полоса|день» → пакет или null.
   const [pending, setPending] = useState(() => new Map());
@@ -300,8 +300,12 @@ export default function AdminGrid({ onSaved }) {
     ];
   }, [grid, addedRows]);
 
+  const hasTakenPackage = rejections.some((item) => item.reason === 'package_taken');
   const rejectedKeys = useMemo(
-    () => new Set(rejections.map((item) => cellKey(item.layer, item.work_date))),
+    // Занятые пакеты перечисляем в сообщении без подсветки ячеек.
+    () => new Set(rejections
+      .filter((item) => item.reason !== 'package_taken')
+      .map((item) => cellKey(item.layer, item.work_date))),
     [rejections]
   );
 
@@ -331,7 +335,7 @@ export default function AdminGrid({ onSaved }) {
       return;
     }
     resetEdits();
-    setNotice('');
+    setNotice(null);
     setSearchOpen(false);
     setGrid(null);
     setJournalKey(0);
@@ -358,6 +362,7 @@ export default function AdminGrid({ onSaved }) {
    * обратно» не оставляет следа, как и на сервере.
    */
   function toggleSlot(layer, packageId, iso) {
+    setNotice(null);
     setPending((previous) => {
       const next = new Map(previous);
       const current = effectiveValue(base, previous, layer, iso);
@@ -405,16 +410,18 @@ export default function AdminGrid({ onSaved }) {
     });
 
     setSaving(true);
+    setNotice(null);
     setError('');
     try {
       const result = await saveAdminChanges(employeeId, text, cells);
       setCommentOpen(false);
       resetEdits();
-      setNotice(
-        result.changeset_id == null
+      setNotice({
+        warnings: result.plan_warnings ?? [],
+        message: result.changeset_id == null
           ? 'Изменений нет: итоговое состояние совпало с базой.'
-          : `Правка №${result.changeset_id} сохранена: изменено ячеек — ${result.applied}.`
-      );
+          : `Правка №${result.changeset_id} сохранена: изменено ячеек — ${result.applied}.`,
+      });
       await load();
       if (result.changeset_id != null) {
         setJournalKey((key) => key + 1);
@@ -471,13 +478,28 @@ export default function AdminGrid({ onSaved }) {
         </div>
       )}
       {notice && (
-        <div className="alert alert-success d-flex justify-content-between gap-3" role="status">
-          <span>{notice}</span>
+        <div
+          className={`alert ${notice.warnings.length ? 'alert-warning' : 'alert-success'} d-flex justify-content-between gap-3`}
+          role="status"
+        >
+          <div>
+            {notice.message}
+            {notice.warnings.length > 0 && (
+              <ul className="mb-0 small">
+                {notice.warnings.map((item) => (
+                  <li key={item.work_date}>
+                    {item.work_date.split('-').reverse().join('.')}, факт установлен.
+                    Пакет в плане {item.employees.length === 1 ? 'другого исполнителя' : 'других исполнителей'} ({item.employees.join(', ')}).
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
           <button
             type="button"
             className="btn-close"
             aria-label="Закрыть"
-            onClick={() => setNotice('')}
+            onClick={() => setNotice(null)}
           />
         </div>
       )}
@@ -527,7 +549,10 @@ export default function AdminGrid({ onSaved }) {
           </div>
 
           {rejections.length > 0 && (
-            <div className="alert alert-warning py-2" role="alert">
+            <div
+              className={`alert ${hasTakenPackage ? 'alert-danger' : 'alert-warning'} py-2`}
+              role="alert"
+            >
               <div className="fw-semibold">Изменения не применены</div>
               <ul className="mb-0 small">
                 {rejections.map((item) => (

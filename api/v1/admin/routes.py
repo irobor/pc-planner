@@ -108,6 +108,11 @@ def _describe(rejection: AdminRejection) -> str:
             f"{day}, {layer}: день закрыт табелем ({letter}). "
             "Если неявка ошибочна, сначала её исправляет табельщица."
         )
+    if reason is AdminRejectReason.PACKAGE_TAKEN:
+        return (
+            f"{day}, {layer}: по данному пакету уже зарегистрирован "
+            f"факт другого исполнителя ({rejection.other_employee})."
+        )
     # FUTURE
     return f"{day}, {layer}: день ещё не наступил — факта о нём быть не может."
 

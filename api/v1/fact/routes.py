@@ -38,6 +38,7 @@ from app.api.v1.fact.service import (
     SEARCH_MIN_LENGTH,
     ConcurrentChangeError,
     DayRejectedError,
+    FactPackageTakenError,
     InvalidWindowError,
     NotExecutorError,
     PackageClosedError,
@@ -240,8 +241,8 @@ async def write_mark(
       403 — нет права fact:own или нет кадровой карточки;
       404 — пакет не существует;
       409 — день закрыт (выходной, неявка, будущее, истёк срок), пакет
-            приостановлен, комплект выпущен или данные изменились
-            параллельно.
+            приостановлен, комплект выпущен, факт уже поставил другой
+            инженер или данные изменились параллельно.
     """
     try:
         return await set_mark(
@@ -276,6 +277,15 @@ async def write_mark(
             status_code=status.HTTP_409_CONFLICT,
             detail=_describe_day(exc.work_date, exc.verdict),
         )
+
+    except FactPackageTakenError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail=(
+                f"{exc.work_date.strftime(DATE_FORMAT)}: установка факта невозможна. "
+                "По данному пакету уже зарегистрирован факт другого исполнителя."
+            ),
+        ) from exc
 
     except ConcurrentChangeError as exc:
         raise HTTPException(

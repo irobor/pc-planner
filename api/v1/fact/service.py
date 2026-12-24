@@ -60,7 +60,7 @@ from app.models.composition import (
     ProjectMarkSet,
     WorkPackage,
 )
-from app.models.planning import FactCalendarCell
+from app.models.planning import FactCalendarCell, PlanCalendarCell
 
 logger = logging.getLogger(__name__)
 
@@ -148,6 +148,14 @@ class DayRejectedError(FactError):
         super().__init__(verdict.state.value)
         self.work_date = work_date
         self.verdict = verdict
+
+
+class FactPackageTakenError(FactError):
+    """На выбранную дату факт по пакету уже поставил другой инженер."""
+
+    def __init__(self, work_date: date) -> None:
+        super().__init__(work_date.isoformat())
+        self.work_date = work_date
 
 
 class ConcurrentChangeError(FactError):
@@ -526,6 +534,15 @@ def _sqlstate(exc: DBAPIError) -> Optional[str]:
     return None
 
 
+def _constraint_name(exc: DBAPIError) -> str | None:
+    """Адаптер SQLAlchemy может оставить имя только в исходной ошибке asyncpg."""
+    for source in (exc.orig, getattr(exc.orig, "__cause__", None)):
+        name = getattr(source, "constraint_name", None)
+        if name:
+            return str(name)
+    return None
+
+
 async def _day_result(
     db: AsyncSession,
     *,
@@ -534,6 +551,7 @@ async def _day_result(
     work_date: date,
     today: date,
     action: MarkAction,
+    has_other_plan: bool = False,
 ) -> MarkResult:
     """Свежее состояние дня после отметки — ответ без повторного GET месяца.
 
@@ -553,6 +571,7 @@ async def _day_result(
 
     return MarkResult(
         action=action,
+        has_other_plan=has_other_plan,
         day=_collect_days(ctx, employee_id, today, window_from)[0],
         cells=_collect_cells(ctx, employee_id),
         row=row,
@@ -699,6 +718,19 @@ async def set_mark(
                 # Отметку удалили мимо блокировки между чтением и записью.
                 await db.rollback()
                 raise ConcurrentChangeError(work_date)
+
+        # Чужой план не запрещает запись. После успешного INSERT или UPDATE
+        # проверяем только выбранный пакет и день, включая ретроввод.
+        other_plan = (
+            select(PlanCalendarCell.id)
+            .where(
+                PlanCalendarCell.package_id == package_id,
+                PlanCalendarCell.work_date == work_date,
+                PlanCalendarCell.employee_id != employee_id,
+            )
+            .exists()
+        )
+        has_other_plan = bool(await db.scalar(select(other_plan)))
         await db.commit()
 
     except DBAPIError as exc:
@@ -708,6 +740,12 @@ async def set_mark(
         if code not in (SQLSTATE_DAY_CLOSED, SQLSTATE_UNIQUE):
             raise
         logger.info("Отказ БД при отметке факта: %s, %s", code, work_date)
+        # Различаем два ограничения по имени, без разбора текста ошибки.
+        if (
+            code == SQLSTATE_UNIQUE
+            and _constraint_name(exc) == "unique_fact_package_day"
+        ):
+            raise FactPackageTakenError(work_date) from exc
         fresh = await _fresh_verdict(
             db, employee_id=employee_id, work_date=work_date, today=today
         )
@@ -723,6 +761,7 @@ async def set_mark(
         work_date=work_date,
         today=today,
         action=action,
+        has_other_plan=has_other_plan,
     )
 
 
