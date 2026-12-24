@@ -107,6 +107,7 @@ class AdminRejectReason(str, Enum):
     # Только для факта.
     ABSENCE = "absence"
     FUTURE = "future"
+    PACKAGE_TAKEN = "package_taken"
 
 
 @dataclass(frozen=True, slots=True)
@@ -118,6 +119,8 @@ class AdminRejection:
     reason: AdminRejectReason
     # ABSENCE: буква табеля.
     tab_letter: Optional[str] = None
+    # Для администратора важно, у кого уже стоит факт.
+    other_employee: str | None = None
 
 
 # Перевод общих вердиктов. Явный словарь: если base_day_verdict начнёт

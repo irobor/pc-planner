@@ -30,13 +30,15 @@ from datetime import date, timedelta
 from enum import Enum
 from typing import Optional, cast
 
-from sqlalchemy import and_, delete, func, insert, or_, select, update
+from sqlalchemy import and_, delete, func, insert, literal, or_, select, tuple_, update
 from sqlalchemy.exc import DBAPIError
+from sqlalchemy.sql import Select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import aliased
 
 from app.api.v1.admin.rules import (
     AdminRejection,
+    AdminRejectReason,
     CellChange,
     DesiredCell,
     Layer,
@@ -50,6 +52,7 @@ from app.api.v1.admin.schemas import (
     AdminCellIn,
     AdminDayOut,
     AdminGrid,
+    AdminPlanWarning,
     ChangeItemOut,
     ChangesetOut,
     EmployeeOption,
@@ -58,6 +61,7 @@ from app.api.v1.fact.service import (
     FACT_LOCK_NAMESPACE,
     SQLSTATE_DAY_CLOSED,
     SQLSTATE_UNIQUE,
+    _constraint_name,
 )
 from app.api.v1.planning.rules import AvailabilityContext, package_label
 from app.api.v1.planning.service import (
@@ -380,6 +384,53 @@ async def _write_plan(
         )
 
 
+async def _other_assignments(
+    db: AsyncSession,
+    employee_id: int,
+    targets: list[tuple[int, date]],
+) -> tuple[list[AdminRejection], list[AdminPlanWarning]]:
+    """Один запрос на всю пачку. Удаления и неизменённые факты не проверяем."""
+    if not targets:
+        return [], []
+
+    # В diff одного сотрудника на дату есть максимум один целевой пакет факта.
+    # Сравниваем именно пары, чтобы не смешать пакеты разных дней.
+    def owners(
+        model: type[FactCalendarCell] | type[PlanCalendarCell],
+    ) -> Select[tuple[date, str, bool]]:
+        return (
+            select(
+                model.work_date, Employee.full_name, literal(model is FactCalendarCell)
+            )
+            .join(Employee, Employee.id == model.employee_id)
+            .where(
+                model.employee_id != employee_id,
+                tuple_(model.package_id, model.work_date).in_(targets),
+            )
+        )
+
+    stmt = owners(FactCalendarCell).union_all(owners(PlanCalendarCell))
+    rows = await db.execute(stmt)
+    taken: list[AdminRejection] = []
+    planned: dict[date, list[str]] = {}
+    for day, name, is_fact in rows:
+        if is_fact:
+            taken.append(
+                AdminRejection(
+                    layer="fact",
+                    work_date=day,
+                    reason=AdminRejectReason.PACKAGE_TAKEN,
+                    other_employee=name,
+                )
+            )
+        else:
+            planned.setdefault(day, []).append(name)
+    return sorted(taken, key=lambda item: item.work_date), [
+        AdminPlanWarning(work_date=day, employees=sorted(names))
+        for day, names in sorted(planned.items())
+    ]
+
+
 async def _write_fact(
     db: AsyncSession,
     employee_id: int,
@@ -475,6 +526,17 @@ async def apply_admin_changes(
         if (rejection := admin_cell_rejection(ctx, employee_id, change, today))
         is not None
     ]
+    # Уже отклонённую ячейку не дублируем в списке причин.
+    blocked = {r.work_date for r in rejections if r.layer == "fact"}
+    targets = [
+        (c.new_package_id, c.work_date)
+        for c in diff
+        if c.layer == "fact"
+        and c.new_package_id is not None
+        and c.work_date not in blocked
+    ]
+    taken, warnings = await _other_assignments(db, employee_id, targets)
+    rejections.extend(taken)
     if rejections:
         await db.rollback()
         raise AdminRejectedError(rejections)
@@ -522,6 +584,16 @@ async def apply_admin_changes(
         # Транзакция в аварийном состоянии: сначала откат, разбор после.
         await db.rollback()
         code = _sqlstate(exc)
+        if (
+            code == SQLSTATE_UNIQUE
+            and _constraint_name(exc) == "unique_fact_package_day"
+        ):
+            # Между проверкой и записью мог успеть другой инженер.
+            # После отката читаем ФИО, причину ошибки уже установили по имени.
+            taken, _ = await _other_assignments(db, employee_id, targets)
+            await db.rollback()
+            if taken:
+                raise AdminRejectedError(taken) from exc
         if code in (SQLSTATE_DAY_CLOSED, SQLSTATE_UNIQUE, SQLSTATE_FOREIGN_KEY):
             # Неявку внесли, пакет удалили или ячейку заняли мимо
             # блокировки — картина устарела, сетку нужно перечитать.
@@ -529,7 +601,9 @@ async def apply_admin_changes(
             raise ConcurrentChangeError(code) from exc
         raise
 
-    return AdminApplyResult(changeset_id=changeset_id, applied=len(diff))
+    return AdminApplyResult(
+        changeset_id=changeset_id, applied=len(diff), plan_warnings=warnings
+    )
 
 
 # ---------------------------------------------------------------------------

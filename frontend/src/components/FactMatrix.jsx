@@ -119,8 +119,8 @@ export default function FactMatrix() {
   const [loading, setLoading] = useState(true);
   // Ошибка загрузки — матрицу показать нельзя (403, сеть).
   const [loadError, setLoadError] = useState('');
-  // Отказ отметки — матрица остаётся, сверху закрываемое сообщение.
-  const [notice, setNotice] = useState('');
+  // Отказ записи и предупреждение после успешной отметки различаем по цвету.
+  const [notice, setNotice] = useState(null);
   // Клетка, отметка которой сейчас сохраняется. Одна на всю матрицу:
   // пока запрос в пути, другие клики игнорируются, иначе два быстрых
   // клика по разным пакетам одного дня дали бы гонку переносов.
@@ -173,7 +173,7 @@ export default function FactMatrix() {
   // на неделю открытые дни могут остаться на экране, и строка ещё
   // нужна. target — готовый якорь от сервера или null (сегодня).
   function goTo(target) {
-    setNotice('');
+    setNotice(null);
     setSearchOpen(false);
     setAnchor(target);
   }
@@ -256,7 +256,7 @@ export default function FactMatrix() {
     }
 
     setSavingKey(key);
-    setNotice('');
+    setNotice(null);
     try {
       const result = await postMark(row.package_id, day.work_date);
 
@@ -281,8 +281,16 @@ export default function FactMatrix() {
       setAddedRows((current) =>
         current.filter((item) => item.package_id !== result.row.package_id)
       );
+      // Предупреждаем только после записи. Берём дату из ответа, в том числе за вчера.
+      if (result.has_other_plan) {
+        const date = result.day.work_date.split('-').reverse().join('.');
+        setNotice({
+          type: 'warning',
+          message: `${date}: факт установлен. На эту дату работа по данному пакету запланирована другому исполнителю.`,
+        });
+      }
     } catch (error) {
-      setNotice(error.message);
+      setNotice({ type: 'danger', message: error.message });
       // 409 и 404 означают, что картина на экране устарела (неявка,
       // пакет приостановлен, комплект выпущен, вторая вкладка). Перечитываем: заодно
       // подтянется причина отказа.
@@ -300,7 +308,7 @@ export default function FactMatrix() {
   // закрывает клетки строки).
   async function handleStatusChange(row, statusId) {
     setStatusSaving(row.package_id);
-    setNotice('');
+    setNotice(null);
     try {
       const result = await postPackageStatus(row.package_id, statusId);
       setData((current) => ({
@@ -310,7 +318,7 @@ export default function FactMatrix() {
         ),
       }));
     } catch (error) {
-      setNotice(error.message);
+      setNotice({ type: 'warning', message: error.message });
       // 403 и 404 означают, что картина устарела: пакет передали другому
       // исполнителю или удалили. Перечитываем ленту.
       if (error.status === 403 || error.status === 404) {
@@ -404,13 +412,16 @@ export default function FactMatrix() {
       </div>
 
       {notice && (
-        <div className="alert alert-warning d-flex align-items-start justify-content-between gap-3" role="alert">
-          <span>{notice}</span>
+        <div
+          className={`alert alert-${notice.type} d-flex align-items-start justify-content-between gap-3`}
+          role="alert"
+        >
+          <span>{notice.message}</span>
           <button
             type="button"
             className="btn-close"
             aria-label="Закрыть"
-            onClick={() => setNotice('')}
+            onClick={() => setNotice(null)}
           />
         </div>
       )}

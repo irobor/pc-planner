@@ -187,6 +187,9 @@ class MarkResult(BaseModel):
     # reject сюда не попадает: отказ приходит кодом 409.
     action: MarkAction
 
+    # Предупреждение только после записи. Повторный клик ничего не меняет.
+    has_other_plan: bool = False
+
     day: FactDayOut
 
     # Все непустые клетки этой даты. При переносе меняются две клетки —

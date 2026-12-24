@@ -140,6 +140,13 @@ class AdminRejectionOut(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
 
+class AdminPlanWarning(BaseModel):
+    """Факт сохранён, но на эту дату пакет есть в плане других сотрудников."""
+
+    work_date: date
+    employees: list[str]
+
+
 class AdminApplyResult(BaseModel):
     """Результат сохранения.
 
@@ -150,6 +157,7 @@ class AdminApplyResult(BaseModel):
     changeset_id: Optional[int] = None
     # Сколько ячеек в итоге изменилось.
     applied: int
+    plan_warnings: list[AdminPlanWarning] = Field(default_factory=list)
 
     model_config = ConfigDict(from_attributes=True)
 
