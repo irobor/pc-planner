@@ -71,7 +71,7 @@
             data-bs-target="#createSetModal"
             data-composition-id="{{ marka.composition_id }}"
             data-department-id="{{ node.department.id }}">
-      + Шифр
+      + Комплект
     </button>
     {% endif %}
   </td>
@@ -196,7 +196,7 @@
                 data-set-id="{{ set_item.id }}"
                 data-set-label="{{ set_item.marka_full }}"
                 data-department-id="{{ node.department.id }}">
-          + пакет
+          + Пакет работ
         </button>
       </td>
       <td></td><td></td><td></td>
@@ -209,7 +209,7 @@
   <tr class="{% if not is_mine %}planner-tree__muted{% endif %}"
       data-path="{{ node_path }}"{% if child_hidden %} hidden{% endif %}>
     <td class="planner-tree__name planner-tree__level-{{ level + 2 }}">
-      <span class="text-muted fst-italic">Шифр не заведён</span>
+      <span class="text-muted fst-italic">Комплект не заведён</span>
     </td>
     <td></td><td></td><td></td>
   </tr>
