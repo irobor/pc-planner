@@ -52,7 +52,7 @@
 <table class="table table-sm align-middle planner-tree">
   <thead>
     <tr>
-      <th>Шифр</th>
+      <th>Комплекты документации</th>
       <th class="text-end planner-tree__col-days">Дни</th>
       <th class="planner-tree__col-term">Срок</th>
       <th class="planner-tree__col-executor">Исполнитель</th>
@@ -83,7 +83,7 @@
       <div class="modal-content">
 
         <div class="modal-header">
-          <h5 class="modal-title" id="createSetModalLabel">Новый шифр</h5>
+          <h5 class="modal-title" id="createSetModalLabel">Новый комплект</h5>
           <button type="button" class="btn-close" data-bs-dismiss="modal"
                   aria-label="Закрыть"></button>
         </div>
@@ -94,7 +94,7 @@
           <input type="hidden" name="composition_id" id="setCompositionId">
 
           <div class="mb-3">
-            <label for="setMarkaFull" class="form-label">Шифр</label>
+            <label for="setMarkaFull" class="form-label">Обозначение комплекта</label>
             {# Ввод ручной: автосборка отвергнута. Марка не определяется
                кодом однозначно (ТР — это и marka_type 25, и 81), поэтому
                собрать шифр из справочников нельзя. #}
@@ -102,8 +102,8 @@
                    name="marka_full" required maxlength="255"
                    placeholder="053-22-14а-ЭМ">
             <div class="form-text">
-              Шифр должен быть уникальным во всей системе. Исполнителей
-              назначают пакетам — их заводят следом под шифром.
+              Обозначение комплекта должно быть уникальным во всей системе.
+              После создания комплекта добавьте пакеты работ и назначьте исполнителей.
             </div>
           </div>
 
@@ -162,7 +162,7 @@
       <div class="modal-content">
 
         <div class="modal-header">
-          <h5 class="modal-title" id="editSetModalLabel">Шифр</h5>
+          <h5 class="modal-title" id="editSetModalLabel">Карточка комплекта</h5>
           <button type="button" class="btn-close" data-bs-dismiss="modal"
                   aria-label="Закрыть"></button>
         </div>
@@ -174,11 +174,11 @@
           <p class="text-muted small mb-3" id="editSetMarka"></p>
 
           <div class="mb-3">
-            <label for="editMarkaFull" class="form-label">Шифр</label>
+            <label for="editMarkaFull" class="form-label">Обозначение комплекта</label>
             <input type="text" class="form-control" id="editMarkaFull"
                    name="marka_full" required maxlength="255">
             <div class="form-text">
-              Шифр должен быть уникальным во всей системе.
+              Обозначение комплекта должно быть уникальным во всей системе.
             </div>
           </div>
 
@@ -256,7 +256,7 @@
       <div class="modal-content">
 
         <div class="modal-header">
-          <h5 class="modal-title" id="createPackageModalLabel">Новый пакет</h5>
+          <h5 class="modal-title" id="createPackageModalLabel">Новый пакет работ</h5>
           <button type="button" class="btn-close" data-bs-dismiss="modal"
                   aria-label="Закрыть"></button>
         </div>
@@ -265,7 +265,7 @@
           <p class="text-muted small mb-3" id="createPackageSet"></p>
 
           <div class="mb-3">
-            <label for="createPackageName" class="form-label">Название</label>
+            <label for="createPackageName" class="form-label">Наименование пакета</label>
             {# Называют по смыслу работы, а не по файлам: сколько .dwg
                будет внутри пакета, решает исполнитель. #}
             <input type="text" class="form-control" id="createPackageName"
@@ -334,7 +334,7 @@
       <div class="modal-content">
 
         <div class="modal-header">
-          <h5 class="modal-title" id="editPackageModalLabel">Пакет</h5>
+          <h5 class="modal-title" id="editPackageModalLabel">Карточка пакета работ</h5>
           <button type="button" class="btn-close" data-bs-dismiss="modal"
                   aria-label="Закрыть"></button>
         </div>
@@ -343,7 +343,7 @@
           <p class="text-muted small mb-3" id="editPackageSet"></p>
 
           <div class="mb-3">
-            <label for="editPackageName" class="form-label">Название</label>
+            <label for="editPackageName" class="form-label">Наименование пакета</label>
             <input type="text" class="form-control" id="editPackageName"
                    name="name" required maxlength="255">
           </div>
@@ -584,7 +584,7 @@ document.addEventListener('DOMContentLoaded', function () {
     // Подтверждение удаления. Штатный confirm(), а не вторая модалка
     // поверх первой: Bootstrap вложенные модалки поддерживает плохо.
     deleteButton.addEventListener('click', function (event) {
-        const question = 'Удалить шифр ' + deleteButton.dataset.markaFull
+        const question = 'Удалить комплект ' + deleteButton.dataset.markaFull
             + '?\nДействие необратимо.';
         if (!window.confirm(question)) {
             event.preventDefault();
@@ -650,7 +650,7 @@ document.addEventListener('DOMContentLoaded', function () {
         const data = trigger.dataset;
 
         createForm.action = setsUrl + data.setId + '/packages';
-        createSet.textContent = 'Шифр ' + data.setLabel;
+        createSet.textContent = 'Комплект ' + data.setLabel;
 
         // Форма переиспользуется: чистим значения от прошлого открытия.
         createName.value = '';
@@ -690,9 +690,9 @@ document.addEventListener('DOMContentLoaded', function () {
         // Удаление — та же форма, свой адрес. Название и шифр — для
         // текста подтверждения: пользователь должен видеть, ЧТО удаляет.
         deleteButton.formAction = editForm.action + '/delete';
-        deleteButton.dataset.label = '«' + data.name + '» шифра ' + data.setLabel;
+        deleteButton.dataset.label = '«' + data.name + '» комплекта ' + data.setLabel;
 
-        editSet.textContent = 'Шифр ' + data.setLabel;
+        editSet.textContent = 'Комплект ' + data.setLabel;
         editName.value = data.name;
         editDescription.value = data.description;
         statusSelect.value = data.statusId;
